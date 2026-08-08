@@ -1,0 +1,2841 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学中文 · Học Tiếng Trung Cùng thầy Hưng</title>
+<style>
+/* ============================================================
+   CSS VARIABLES — bảng màu Đỏ Trung Hoa / Vàng kim
+   ============================================================ */
+:root{
+  --red-deep:#C62828;
+  --red-light:#EF5350;
+  --gold:#FBC02D;
+  --white:#FFFFFF;
+  --gray-bg:#F5F5F5;
+  --ink:#2b2320;
+  --ink-soft:#6b5f58;
+  --card-bg:#FFFFFF;
+  --page-bg:#F5F5F5;
+  --border-soft:rgba(198,40,40,0.12);
+  --shadow-soft:0 10px 30px rgba(198,40,40,0.10), 0 2px 8px rgba(0,0,0,0.04);
+  --shadow-hover:0 16px 40px rgba(198,40,40,0.18), 0 4px 12px rgba(0,0,0,0.06);
+  --radius:20px;
+  --radius-sm:12px;
+  --success:#2E7D32;
+  --success-bg:#E8F5E9;
+  --error:#C62828;
+  --error-bg:#FDECEA;
+  --transition-fast:0.18s cubic-bezier(.4,0,.2,1);
+  --transition-med:0.35s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"]{
+  --ink:#F2E9E4;
+  --ink-soft:#C9B8AE;
+  --card-bg:#241A17;
+  --page-bg:#170F0D;
+  --border-soft:rgba(251,192,45,0.14);
+  --shadow-soft:0 10px 30px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-hover:0 16px 40px rgba(0,0,0,0.55), 0 4px 12px rgba(0,0,0,0.3);
+  --success-bg:#123321;
+  --error-bg:#3a1414;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  background:var(--page-bg);
+  color:var(--ink);
+  min-height:100vh;
+  transition:background var(--transition-med), color var(--transition-med);
+  position:relative;
+  overflow-x:hidden;
+}
+
+/* Họa tiết nền: mây Trung Hoa rất nhẹ, dạng SVG lặp lại */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:0.05;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><path d="M20 110c0-16 14-28 28-28 4-14 18-24 32-24 18 0 32 12 36 28 14 2 24 14 24 28 0 16-14 28-30 28H44c-14 0-24-12-24-28z" fill="none" stroke="%23C62828" stroke-width="3"/></svg>');
+  background-size:260px 260px;
+  background-repeat:repeat;
+  transition:opacity var(--transition-med);
+}
+[data-theme="dark"] body::before{opacity:0.06;}
+
+.hanzi-font{font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC","SimSun",serif;}
+
+/* ============================================================
+   LOADING OVERLAY
+   ============================================================ */
+#loading-overlay{
+  position:fixed; inset:0; z-index:9999;
+  background:linear-gradient(135deg,var(--red-deep),var(--red-light));
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  transition:opacity 0.6s ease, visibility 0.6s ease;
+  color:#fff;
+}
+#loading-overlay.hidden{opacity:0; visibility:hidden;}
+.loader-seal{
+  width:76px;height:76px;border-radius:50%;
+  border:4px solid rgba(255,255,255,0.35);
+  border-top-color:#fff;
+  animation:spin 0.9s linear infinite;
+  margin-bottom:18px;
+}
+.loader-char{font-size:2.4rem; font-weight:700; letter-spacing:2px; animation:pulse 1.4s ease-in-out infinite;}
+.loader-sub{margin-top:6px; font-size:0.85rem; opacity:0.85; letter-spacing:1px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes pulse{0%,100%{opacity:0.6;}50%{opacity:1;}}
+
+/* ============================================================
+   HEADER / NAV
+   ============================================================ */
+header.topbar{
+  position:sticky; top:0; z-index:100;
+  background:var(--card-bg);
+  border-bottom:1px solid var(--border-soft);
+  box-shadow:var(--shadow-soft);
+}
+.topbar-inner{
+  max-width:1100px; margin:0 auto;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 20px;
+  gap:12px;
+}
+.brand{display:flex; align-items:center; gap:12px;}
+.brand-seal{
+  width:44px;height:44px; border-radius:12px;
+  background:linear-gradient(135deg,var(--red-deep),var(--red-light));
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gold); font-weight:800; font-size:1.3rem;
+  box-shadow:0 6px 16px rgba(198,40,40,0.35);
+  flex-shrink:0;
+}
+.brand-text h1{font-size:1.05rem; color:var(--ink); line-height:1.2;}
+.brand-text span{font-size:0.75rem; color:var(--ink-soft);}
+.header-actions{display:flex; align-items:center; gap:10px;}
+.icon-btn{
+  width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--border-soft);
+  background:var(--gray-bg);
+  color:var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:1.1rem;
+  transition:transform var(--transition-fast), background var(--transition-fast);
+}
+[data-theme="dark"] .icon-btn{background:#2c211d;}
+.icon-btn:hover{transform:translateY(-2px) scale(1.05); background:var(--red-light); color:#fff;}
+
+nav.tabbar{
+  max-width:1100px; margin:0 auto;
+  display:flex; gap:6px; overflow-x:auto;
+  padding:0 20px 10px;
+  scrollbar-width:none;
+}
+nav.tabbar::-webkit-scrollbar{display:none;}
+.tab-btn{
+  flex-shrink:0;
+  border:none; background:transparent; color:var(--ink-soft);
+  padding:8px 14px; border-radius:999px; font-size:0.85rem; font-weight:600;
+  cursor:pointer; white-space:nowrap;
+  transition:all var(--transition-fast);
+}
+.tab-btn:hover{background:var(--gray-bg); color:var(--ink);}
+[data-theme="dark"] .tab-btn:hover{background:#2c211d;}
+.tab-btn.active{background:var(--red-deep); color:#fff; box-shadow:0 4px 12px rgba(198,40,40,0.35);}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+main#app{
+  max-width:1100px; margin:0 auto;
+  padding:24px 20px 80px;
+  position:relative; z-index:1;
+  animation:fadeIn 0.4s ease;
+}
+@keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+.section-title{font-size:1.3rem; font-weight:700; margin-bottom:4px; display:flex; align-items:center; gap:8px;}
+.section-sub{color:var(--ink-soft); font-size:0.9rem; margin-bottom:20px;}
+
+/* ============================================================
+   BANNER (Trang chủ)
+   ============================================================ */
+.hero-banner{
+  position:relative;
+  border-radius:24px;
+  padding:36px 30px;
+  background:linear-gradient(120deg,var(--red-deep) 0%, var(--red-light) 100%);
+  color:#fff;
+  overflow:hidden;
+  box-shadow:var(--shadow-soft);
+  margin-bottom:26px;
+}
+.hero-banner::after{
+  content:"福";
+  position:absolute; right:-10px; bottom:-40px;
+  font-size:11rem; font-weight:900; color:rgba(255,255,255,0.08);
+  font-family:"Microsoft YaHei",serif;
+  pointer-events:none;
+}
+.hero-text-col{position:relative; z-index:2; max-width:560px;}
+.hero-mascot{
+  position:absolute; right:6px; bottom:-6px; z-index:2;
+  width:150px; pointer-events:none;
+}
+@media (max-width:760px){ .hero-mascot{display:none;} }
+.mascot-float{animation:mascotFloat 3.2s ease-in-out infinite;}
+@keyframes mascotFloat{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-10px) rotate(1deg);}}
+.illus{display:block;}
+.illus-drop{filter:drop-shadow(0 8px 14px rgba(0,0,0,0.12));}
+.hero-eyebrow{
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(255,255,255,0.18); padding:5px 12px; border-radius:999px;
+  font-size:0.75rem; letter-spacing:0.5px; font-weight:600; margin-bottom:14px;
+}
+.hero-banner h2{font-size:1.8rem; margin-bottom:8px;}
+.hero-banner p{opacity:0.92; font-size:0.95rem; max-width:520px;}
+.hero-stats{display:flex; gap:26px; margin-top:22px; flex-wrap:wrap;}
+.hero-stat b{font-size:1.5rem; display:block;}
+.hero-stat span{font-size:0.78rem; opacity:0.85;}
+.hero-progress-wrap{margin-top:20px; max-width:420px;}
+.hero-progress-label{display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:6px; opacity:0.9;}
+.progress-track{
+  width:100%; height:10px; border-radius:999px; background:rgba(255,255,255,0.25); overflow:hidden;
+}
+.progress-fill{
+  height:100%; border-radius:999px;
+  background:linear-gradient(90deg,var(--gold),#fff8dc);
+  transition:width 0.6s cubic-bezier(.4,0,.2,1);
+}
+.hero-actions{display:flex; gap:12px; margin-top:24px; flex-wrap:wrap;}
+
+.btn{
+  border:none; cursor:pointer; font-weight:700; font-size:0.9rem;
+  padding:12px 22px; border-radius:999px;
+  transition:transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn:active{transform:scale(0.96);}
+.btn-primary{background:var(--gold); color:#5c3d00; box-shadow:0 8px 20px rgba(251,192,45,0.4);}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 12px 26px rgba(251,192,45,0.5);}
+.btn-white{background:#fff; color:var(--red-deep);}
+.btn-white:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(255,255,255,0.35);}
+.btn-outline{background:transparent; border:2px solid #fff; color:#fff;}
+.btn-outline:hover{background:rgba(255,255,255,0.15); transform:translateY(-2px);}
+.btn-solid{background:var(--red-deep); color:#fff; box-shadow:0 8px 20px rgba(198,40,40,0.3);}
+.btn-solid:hover{background:var(--red-light); transform:translateY(-2px);}
+.btn-ghost{background:var(--gray-bg); color:var(--ink);}
+[data-theme="dark"] .btn-ghost{background:#2c211d;}
+.btn-ghost:hover{background:var(--border-soft);}
+.btn:disabled{opacity:0.45; cursor:not-allowed; transform:none !important;}
+
+/* Quick-nav cards trang chủ */
+.quick-grid{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px;
+}
+.quick-card{
+  background:var(--card-bg); border-radius:var(--radius); padding:20px;
+  box-shadow:var(--shadow-soft); cursor:pointer; text-align:left;
+  border:1px solid var(--border-soft);
+  transition:transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+.quick-card:hover{transform:translateY(-6px); box-shadow:var(--shadow-hover);}
+.quick-card:hover .qc-icon svg{transform:scale(1.1) rotate(-4deg);}
+.quick-card .qc-icon{margin-bottom:12px; display:block; width:56px; height:56px;}
+.quick-card .qc-icon svg{transition:transform var(--transition-fast);}
+.quick-card h3{font-size:0.95rem; margin-bottom:4px;}
+.quick-card p{font-size:0.78rem; color:var(--ink-soft);}
+
+/* ============================================================
+   CARD chung / Vocabulary list
+   ============================================================ */
+.toolbar{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; align-items:center;}
+.search-box{
+  flex:1; min-width:200px; position:relative;
+}
+.search-box input{
+  width:100%; padding:11px 16px 11px 38px; border-radius:999px;
+  border:1px solid var(--border-soft); background:var(--card-bg); color:var(--ink);
+  font-size:0.9rem; outline:none;
+  transition:box-shadow var(--transition-fast);
+}
+.search-box input:focus{box-shadow:0 0 0 3px rgba(198,40,40,0.15);}
+.search-box::before{
+  content:"🔍"; position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:0.85rem; opacity:0.6;
+}
+.filter-group{display:flex; gap:6px; background:var(--gray-bg); padding:4px; border-radius:999px;}
+[data-theme="dark"] .filter-group{background:#2c211d;}
+.filter-chip{
+  border:none; background:transparent; padding:7px 14px; border-radius:999px; font-size:0.8rem; font-weight:600;
+  cursor:pointer; color:var(--ink-soft); transition:all var(--transition-fast); white-space:nowrap;
+}
+.filter-chip.active{background:var(--red-deep); color:#fff;}
+
+.vocab-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px;}
+.vocab-card{
+  background:var(--card-bg); border-radius:var(--radius); padding:18px;
+  box-shadow:var(--shadow-soft); border:1px solid var(--border-soft);
+  transition:transform var(--transition-fast), box-shadow var(--transition-fast);
+  position:relative; overflow:hidden;
+}
+.vocab-card:hover{transform:translateY(-5px); box-shadow:var(--shadow-hover);}
+.vocab-card.learned{border-color:var(--success);}
+.vocab-card.learned::before{
+  content:"✓ Đã nhớ"; position:absolute; top:10px; right:10px;
+  background:var(--success-bg); color:var(--success); font-size:0.68rem; font-weight:700;
+  padding:3px 9px; border-radius:999px;
+}
+.vc-hanzi{font-size:2rem; font-weight:700; margin-bottom:4px;}
+.vc-pinyin{color:var(--red-light); font-weight:600; font-size:0.95rem; margin-bottom:8px;}
+.vc-meaning{font-weight:600; margin-bottom:6px;}
+.vc-example{font-size:0.82rem; color:var(--ink-soft); border-left:3px solid var(--gold); padding-left:10px; margin-bottom:14px;}
+.vc-actions{display:flex; gap:8px;}
+.vc-actions .icon-btn{width:36px; height:36px; font-size:0.95rem;}
+.vc-btn-learn{
+  flex:1; border:none; border-radius:999px; padding:8px 12px; font-size:0.78rem; font-weight:700;
+  cursor:pointer; background:var(--gray-bg); color:var(--ink); transition:all var(--transition-fast);
+}
+[data-theme="dark"] .vc-btn-learn{background:#2c211d;}
+.vc-btn-learn.is-learned{background:var(--success); color:#fff;}
+
+.empty-state{text-align:center; padding:60px 20px; color:var(--ink-soft);}
+.empty-state .es-icon{font-size:2.6rem; margin-bottom:10px;}
+.empty-state .es-illus{width:130px; margin:0 auto 14px;}
+.page-header{display:flex; align-items:center; gap:14px; margin-bottom:18px;}
+.page-header .ph-illus{width:64px; height:64px; flex-shrink:0;}
+.page-header .ph-text .section-title{margin-bottom:2px;}
+.page-header .ph-text .section-sub{margin-bottom:0;}
+
+/* ============================================================
+   BÀI KHÓA (HỘI THOẠI)
+   ============================================================ */
+.dialogue-card{
+  background:var(--card-bg); border-radius:var(--radius); padding:22px;
+  margin:0 auto 20px; max-width:640px;
+  box-shadow:var(--shadow-soft); border:1px solid var(--border-soft);
+}
+.dlg-card-header{display:flex; align-items:center; gap:10px; margin-bottom:18px; flex-wrap:wrap;}
+.dlg-title{font-weight:800; font-size:1.05rem; color:var(--red-deep);}
+.dlg-location{font-size:0.76rem; color:var(--ink-soft); background:var(--gray-bg); padding:4px 10px; border-radius:999px;}
+[data-theme="dark"] .dlg-location{background:#2c211d;}
+.dlg-line{display:flex; gap:10px; margin-bottom:16px; align-items:flex-start;}
+.dlg-line.right{flex-direction:row-reverse;}
+.dlg-avatar{
+  width:38px; height:38px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; font-size:1rem;
+}
+.dlg-avatar.left{background:linear-gradient(135deg,#42A5F5,#64B5F6);}
+.dlg-avatar.right{background:linear-gradient(135deg,var(--red-deep),var(--red-light));}
+.dlg-bubble{max-width:78%; background:var(--gray-bg); border-radius:16px; padding:12px 16px;}
+[data-theme="dark"] .dlg-bubble{background:#2c211d;}
+.dlg-line.right .dlg-bubble{background:#FFF3D6;}
+[data-theme="dark"] .dlg-line.right .dlg-bubble{background:#3a2e12;}
+.dlg-speaker{font-size:0.72rem; font-weight:700; color:var(--ink-soft); margin-bottom:4px;}
+.dlg-hanzi{font-size:1.15rem; font-weight:700; margin-bottom:4px;}
+.dlg-pinyin{font-size:0.85rem; color:var(--red-deep); font-weight:600; margin-bottom:2px;}
+.dlg-meaning{font-size:0.82rem; color:var(--ink-soft);}
+.dlg-speak{width:30px; height:30px; font-size:0.85rem; margin-top:8px;}
+
+/* ============================================================
+   FLASHCARD
+   ============================================================ */
+.flashcard-wrap{display:flex; flex-direction:column; align-items:center; gap:20px;}
+.flashcard-counter{color:var(--ink-soft); font-size:0.85rem; font-weight:600;}
+.flip-card{
+  width:100%; max-width:420px; height:280px; perspective:1400px; cursor:pointer;
+}
+.flip-inner{
+  position:relative; width:100%; height:100%; text-align:center;
+  transition:transform 0.6s cubic-bezier(.4,0,.2,1); transform-style:preserve-3d;
+  border-radius:24px; box-shadow:var(--shadow-soft);
+}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+.flip-face{
+  position:absolute; inset:0; backface-visibility:hidden;
+  border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:24px;
+}
+.flip-front{background:linear-gradient(135deg,var(--red-deep),var(--red-light)); color:#fff; position:relative; overflow:hidden;}
+.flip-front .ff-mascot{position:absolute; left:10px; bottom:6px; width:64px; opacity:0.9;}
+.flip-front .ff-hanzi{font-size:4.2rem; font-weight:700;}
+.flip-front .ff-hint{margin-top:14px; font-size:0.78rem; opacity:0.8;}
+.flip-back{background:var(--card-bg); color:var(--ink); transform:rotateY(180deg); border:2px solid var(--gold);}
+.flip-back .fb-pinyin{color:var(--red-deep); font-weight:700; font-size:1.3rem; margin-bottom:8px;}
+.flip-back .fb-meaning{font-size:1.15rem; font-weight:700; margin-bottom:10px;}
+.flip-back .fb-example{font-size:0.85rem; color:var(--ink-soft); max-width:320px;}
+.flashcard-controls{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;}
+
+/* ============================================================
+   WRITING PRACTICE
+   ============================================================ */
+.writing-box{
+  background:var(--card-bg); border-radius:var(--radius); padding:36px; text-align:center;
+  box-shadow:var(--shadow-soft); max-width:480px; margin:0 auto; border:1px solid var(--border-soft);
+}
+.wb-pinyin{color:var(--red-deep); font-weight:700; font-size:1.2rem; margin-bottom:6px;}
+.wb-meaning{color:var(--ink-soft); margin-bottom:22px;}
+.wb-blank{
+  font-size:2.6rem; letter-spacing:6px; color:var(--gold); font-weight:800; margin-bottom:22px;
+  border-bottom:3px dashed var(--border-soft); display:inline-block; padding-bottom:8px; min-width:140px;
+}
+.wb-answer{font-size:3rem; font-weight:800; color:var(--red-deep); margin-bottom:8px; animation:popIn 0.4s ease;}
+.wb-example{color:var(--ink-soft); font-size:0.9rem;}
+@keyframes popIn{from{transform:scale(0.7); opacity:0;} to{transform:scale(1); opacity:1;}}
+
+/* ============================================================
+   MATCHING GAME
+   ============================================================ */
+.match-columns{display:grid; grid-template-columns:1fr 1fr; gap:16px; max-width:640px; margin:0 auto;}
+.match-col h4{font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft); margin-bottom:10px; text-align:center;}
+.match-tile{
+  background:var(--card-bg); border:2px solid var(--border-soft); border-radius:14px;
+  padding:14px 10px; text-align:center; margin-bottom:10px; cursor:grab; font-weight:600;
+  box-shadow:var(--shadow-soft); transition:all var(--transition-fast); user-select:none;
+}
+.match-tile.hanzi{font-size:1.3rem;}
+.match-tile.selected{border-color:var(--gold); background:#fff8e1; transform:scale(1.03);}
+[data-theme="dark"] .match-tile.selected{background:#3a2e12;}
+.match-tile.matched{border-color:var(--success); background:var(--success-bg); opacity:0.75; cursor:default;}
+.match-tile.wrong{animation:shake 0.4s ease;}
+.match-tile.dragover{border-color:var(--red-light); background:var(--gray-bg);}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+
+/* ============================================================
+   FILL BLANK / QUIZ / SENTENCE ORDER (chung)
+   ============================================================ */
+.exercise-card{
+  background:var(--card-bg); border-radius:var(--radius); padding:28px; max-width:640px; margin:0 auto;
+  box-shadow:var(--shadow-soft); border:1px solid var(--border-soft);
+}
+.ex-progress{font-size:0.78rem; color:var(--ink-soft); font-weight:700; margin-bottom:10px;}
+.ex-question{font-size:1.3rem; font-weight:700; margin-bottom:22px; text-align:center; line-height:1.6;}
+.ex-question .blank{color:var(--red-deep); border-bottom:3px solid var(--gold); padding:0 6px;}
+.option-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+.option-btn{
+  background:var(--gray-bg); border:2px solid transparent; border-radius:14px; padding:14px; font-size:0.95rem;
+  font-weight:600; cursor:pointer; transition:all var(--transition-fast); text-align:center; color:var(--ink);
+}
+[data-theme="dark"] .option-btn{background:#2c211d;}
+.option-btn:hover:not(:disabled){border-color:var(--gold); transform:translateY(-2px);}
+.option-btn.correct{background:var(--success-bg); border-color:var(--success); color:var(--success);}
+.option-btn.incorrect{background:var(--error-bg); border-color:var(--error); color:var(--error);}
+.option-btn:disabled{cursor:default;}
+.ex-explain{
+  margin-top:18px; padding:14px; border-radius:12px; background:var(--gray-bg); font-size:0.85rem;
+  animation:popIn 0.3s ease;
+  display:flex; align-items:center; gap:12px;
+}
+.ex-explain .ee-illus{width:38px; height:38px; flex-shrink:0;}
+.ex-explain .ee-text{flex:1;}
+[data-theme="dark"] .ex-explain{background:#2c211d;}
+.ex-footer{display:flex; justify-content:space-between; margin-top:22px; align-items:center;}
+
+.sentence-pool{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:20px; min-height:52px;}
+.sentence-answer{
+  display:flex; flex-wrap:wrap; gap:10px; justify-content:center; min-height:64px;
+  border:2px dashed var(--border-soft); border-radius:14px; padding:12px; margin-bottom:20px;
+}
+.chip{
+  background:var(--red-deep); color:#fff; padding:10px 16px; border-radius:12px; font-weight:700;
+  cursor:pointer; font-size:1.05rem; transition:all var(--transition-fast); box-shadow:0 4px 10px rgba(198,40,40,0.25);
+}
+.chip:hover{transform:translateY(-2px);}
+.chip.used{background:var(--gray-bg); color:var(--ink-soft); box-shadow:none;}
+
+/* ============================================================
+   FINAL TEST
+   ============================================================ */
+.test-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;}
+.timer-badge{
+  background:var(--red-deep); color:#fff; padding:8px 16px; border-radius:999px; font-weight:700; font-size:0.9rem;
+  display:flex; align-items:center; gap:6px;
+}
+.timer-badge.warn{background:var(--gold); color:#5c3d00; animation:pulse 1s infinite;}
+.test-score-ring{
+  width:160px; height:160px; border-radius:50%; margin:0 auto 20px;
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  background:conic-gradient(var(--gold) calc(var(--pct)*1%), var(--gray-bg) 0);
+  position:relative;
+}
+.test-score-ring::before{
+  content:""; position:absolute; inset:10px; border-radius:50%; background:var(--card-bg);
+}
+.test-score-ring b{position:relative; font-size:2rem; color:var(--red-deep);}
+.test-score-ring span{position:relative; font-size:0.75rem; color:var(--ink-soft);}
+.result-breakdown{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:20px 0;}
+.result-pill{background:var(--gray-bg); padding:10px 18px; border-radius:14px; text-align:center; min-width:100px;}
+[data-theme="dark"] .result-pill{background:#2c211d;}
+.result-pill b{display:block; font-size:1.3rem; color:var(--red-deep);}
+.result-pill span{font-size:0.72rem; color:var(--ink-soft);}
+
+/* ============================================================
+   STATISTICS
+   ============================================================ */
+.stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:26px;}
+.stat-card{
+  background:var(--card-bg); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow-soft);
+  border:1px solid var(--border-soft); text-align:center;
+}
+.stat-card .sc-icon{font-size:1.6rem; margin-bottom:8px;}
+.stat-card b{font-size:1.7rem; display:block; color:var(--red-deep);}
+.stat-card span{font-size:0.78rem; color:var(--ink-soft);}
+.stat-bar-wrap{background:var(--card-bg); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow-soft); border:1px solid var(--border-soft);}
+.reset-link{color:var(--error); font-size:0.8rem; text-decoration:underline; cursor:pointer; background:none; border:none; margin-top:14px;}
+.history-item{
+  display:flex; align-items:center; gap:12px; padding:10px 6px;
+  border-bottom:1px solid var(--border-soft);
+}
+.history-item:last-child{border-bottom:none;}
+.hi-illus{width:34px; height:34px; flex-shrink:0;}
+.hi-info{flex:1; display:flex; flex-direction:column;}
+.hi-info b{font-size:0.9rem;}
+.hi-info span{font-size:0.72rem; color:var(--ink-soft);}
+.hi-score{font-weight:800; color:var(--red-deep); font-size:1.05rem;}
+
+/* ============================================================
+   TOAST & MODAL
+   ============================================================ */
+#toast-container{position:fixed; bottom:24px; right:24px; z-index:5000; display:flex; flex-direction:column; gap:10px;}
+.toast{
+  background:var(--card-bg); color:var(--ink); padding:14px 20px; border-radius:14px; box-shadow:var(--shadow-hover);
+  border-left:4px solid var(--red-deep); font-size:0.88rem; font-weight:600;
+  animation:slideIn 0.35s ease, fadeOut 0.4s ease 2.1s forwards;
+  max-width:300px;
+}
+.toast.success{border-color:var(--success);}
+.toast.error{border-color:var(--error);}
+@keyframes slideIn{from{transform:translateX(120%); opacity:0;} to{transform:translateX(0); opacity:1;}}
+@keyframes fadeOut{to{opacity:0; transform:translateX(40px);}}
+
+#modal-overlay{
+  position:fixed; inset:0; background:rgba(20,10,8,0.55); z-index:4000;
+  display:none; align-items:center; justify-content:center; padding:20px;
+  animation:fadeIn 0.25s ease;
+}
+#modal-overlay.show{display:flex;}
+.modal-box{
+  background:var(--card-bg); border-radius:24px; padding:32px; max-width:420px; width:100%;
+  box-shadow:var(--shadow-hover); text-align:center; animation:popIn 0.3s ease;
+}
+.modal-box h3{margin-bottom:12px; font-size:1.2rem;}
+.modal-box p{color:var(--ink-soft); font-size:0.9rem; margin-bottom:22px;}
+.modal-actions{display:flex; gap:10px; justify-content:center;}
+.modal-input{
+  width:100%; padding:12px 16px; border-radius:12px; border:1px solid var(--border-soft);
+  background:var(--gray-bg); color:var(--ink); font-size:0.95rem; outline:none; margin-bottom:16px;
+  transition:box-shadow var(--transition-fast);
+}
+[data-theme="dark"] .modal-input{background:#2c211d;}
+.modal-input:focus{box-shadow:0 0 0 3px rgba(198,40,40,0.15);}
+.share-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px;}
+
+/* ============================================================
+   THANH BÊN TRÁI CHỌN BÀI HỌC
+   ============================================================ */
+.lesson-toggle-btn{display:none;}
+.app-shell{
+  display:flex; align-items:flex-start;
+  max-width:1400px; margin:0 auto;
+}
+.lesson-sidebar{
+  width:250px; flex-shrink:0;
+  background:var(--card-bg);
+  border-right:1px solid var(--border-soft);
+  padding:22px 14px;
+  position:sticky; top:0;
+  align-self:flex-start;
+  min-height:calc(100vh - 1px);
+  z-index:50;
+}
+.ls-header{
+  font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; font-weight:800;
+  color:var(--ink-soft); margin-bottom:14px; padding:0 8px;
+}
+.lesson-btn{
+  width:100%; display:flex; align-items:center; gap:10px;
+  padding:12px; border-radius:16px; border:none; background:transparent; cursor:pointer;
+  margin-bottom:8px; text-align:left; color:var(--ink);
+  transition:transform var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+}
+.lesson-btn:hover{background:var(--gray-bg); transform:translateX(2px);}
+[data-theme="dark"] .lesson-btn:hover{background:#2c211d;}
+.lesson-btn.active{
+  background:linear-gradient(135deg,var(--red-deep),var(--red-light)); color:#fff;
+  box-shadow:0 8px 18px rgba(198,40,40,0.32);
+}
+.lb-badge{
+  width:32px; height:32px; border-radius:50%; flex-shrink:0;
+  background:var(--gold); color:#5c3d00; font-weight:800; font-size:0.85rem;
+  display:flex; align-items:center; justify-content:center;
+}
+.lesson-btn.active .lb-badge{background:#fff; color:var(--red-deep);}
+.lb-text{flex:1; min-width:0;}
+.lb-text b{display:block; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.lb-text span{font-size:0.7rem; opacity:0.85;}
+.lesson-add-hint{
+  margin-top:10px; padding:14px 12px; border-radius:14px; border:1.5px dashed var(--border-soft);
+  font-size:0.74rem; color:var(--ink-soft); text-align:center; line-height:1.5;
+}
+.sidebar-backdrop{display:none; position:fixed; inset:0; background:rgba(20,10,8,0.5); z-index:190;}
+.sidebar-backdrop.show{display:block;}
+.content-col{flex:1; min-width:0;}
+
+@media (max-width:900px){
+  .lesson-toggle-btn{display:flex;}
+  .app-shell{display:block;}
+  .lesson-sidebar{
+    position:fixed; top:0; left:0; height:100vh; width:270px;
+    transform:translateX(-100%); transition:transform var(--transition-med);
+    box-shadow:var(--shadow-hover); overflow-y:auto;
+    z-index:200;
+  }
+  .lesson-sidebar.open{transform:translateX(0);}
+}
+
+footer.site-footer{
+  text-align:center; padding:26px 20px 40px; color:var(--ink-soft); font-size:0.78rem; position:relative; z-index:1;
+}
+
+@media (max-width:640px){
+  .option-grid{grid-template-columns:1fr;}
+  .match-columns{gap:10px;}
+  .hero-banner h2{font-size:1.4rem;}
+  .hero-banner::after{font-size:7rem;}
+}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+  <div style="width:110px;" class="mascot-float" id="loader-mascot"></div>
+  <div class="loader-char hanzi-font">学中文</div>
+  <div class="loader-sub">Đang chuẩn bị bài học...</div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <button class="icon-btn lesson-toggle-btn" id="lesson-toggle-btn" title="Chọn bài học" onclick="toggleSidebar()">☰</button>
+      <div class="brand-seal hanzi-font">汉</div>
+      <div class="brand-text">
+        <h1>Học Tiếng Trung Cùng thầy Hưng</h1>
+        <span id="lesson-title-tag">Bài 6</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="sound-toggle" title="Bật/tắt âm thanh" onclick="toggleSound()">🔊</button>
+      <button class="icon-btn" id="rename-btn" title="Đổi tên học sinh" onclick="openNameModal()">✏️</button>
+      <button class="icon-btn" id="theme-toggle" title="Chuyển giao diện sáng/tối">🌙</button>
+    </div>
+  </div>
+  <nav class="tabbar" id="tabbar"></nav>
+</header>
+
+<div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebarMobile()"></div>
+<div class="app-shell">
+  <aside class="lesson-sidebar" id="lesson-sidebar">
+    <div class="ls-header">📚 Danh sách bài học</div>
+    <div class="ls-list" id="lesson-list"></div>
+  </aside>
+  <div class="content-col">
+    <main id="app"></main>
+    <footer class="site-footer">学而时习之 · Học đi đôi với ôn tập — © Học Tiếng Trung Cùng thầy Hưng</footer>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<div id="modal-overlay"><div class="modal-box" id="modal-box"></div></div>
+
+<script>
+/* ================================================================
+   1. DỮ LIỆU BÀI HỌC — mảng nhiều bài học
+   Muốn thêm bài mới: chỉ cần thêm 1 object vào mảng "lessons" bên dưới,
+   với id riêng (không trùng), số bài, tên bài, danh sách từ vựng và
+   bài tập sắp xếp câu. Mọi flashcard/trắc nghiệm/ghép đôi/kiểm tra sẽ
+   tự động sinh ra theo dữ liệu của bài đang được chọn.
+   ================================================================ */
+const lessons = [
+  {
+    id: "bai1",
+    number: 1,
+    shortTitle: "Bài 1",
+    title: "Bài 1 – 你好",
+    vocabulary: [
+      {hanzi:"你", pinyin:"nǐ", meaning:"Bạn", example:"你好"},
+      {hanzi:"好", pinyin:"hǎo", meaning:"Tốt", example:"你好"},
+      {hanzi:"一", pinyin:"yī", meaning:"Một", example:"一口"},
+      {hanzi:"五", pinyin:"wǔ", meaning:"Năm", example:"五口"},
+      {hanzi:"八", pinyin:"bā", meaning:"Tám", example:"八口"},
+      {hanzi:"大", pinyin:"dà", meaning:"To, lớn", example:"大马"},
+      {hanzi:"不", pinyin:"bù", meaning:"Không", example:"不好"},
+      {hanzi:"口", pinyin:"kǒu", meaning:"Miệng, nhân khẩu", example:"一口"},
+      {hanzi:"白", pinyin:"bái", meaning:"Trắng", example:"白马"},
+      {hanzi:"女", pinyin:"nǚ", meaning:"Nữ", example:"女"},
+      {hanzi:"马", pinyin:"mǎ", meaning:"Ngựa", example:"白马"}
+    ],
+    // Bài tập sắp xếp câu (ghép các tổ hợp 2 chữ đã học trong bài)
+    sentenceExercises: [
+      {chunks:["你","好"], punct:""},
+      {chunks:["好","马"], punct:""},
+      {chunks:["大","马"], punct:""},
+      {chunks:["白","马"], punct:""},
+      {chunks:["不","好"], punct:""},
+      {chunks:["一","口"], punct:""}
+    ]
+  },
+  {
+    id: "bai2",
+    number: 2,
+    shortTitle: "Bài 2",
+    title: "Bài 2 – 你忙吗？",
+    vocabulary: [
+      {hanzi:"忙", pinyin:"máng", meaning:"Bận", example:"你忙吗？"},
+      {hanzi:"吗", pinyin:"ma", meaning:"Trợ từ nghi vấn", example:"他忙吗？"},
+      {hanzi:"很", pinyin:"hěn", meaning:"Rất", example:"我很好。"},
+      {hanzi:"汉语", pinyin:"Hànyǔ", meaning:"Tiếng Trung", example:"汉语难吗？"},
+      {hanzi:"难", pinyin:"nán", meaning:"Khó", example:"汉语不难。"},
+      {hanzi:"太", pinyin:"tài", meaning:"Quá, lắm", example:"太难了。"},
+      {hanzi:"爸爸", pinyin:"bàba", meaning:"Bố", example:"他是我爸爸。"},
+      {hanzi:"妈妈", pinyin:"māma", meaning:"Mẹ", example:"她是我妈妈。"},
+      {hanzi:"他", pinyin:"tā", meaning:"Anh ấy", example:"他很好。"},
+      {hanzi:"她", pinyin:"tā", meaning:"Cô ấy", example:"她很忙。"},
+      {hanzi:"男", pinyin:"nán", meaning:"Nam", example:"他是男的。"},
+      {hanzi:"哥哥", pinyin:"gēge", meaning:"Anh trai", example:"他是我哥哥。"},
+      {hanzi:"弟弟", pinyin:"dìdi", meaning:"Em trai", example:"他是我弟弟。"},
+      {hanzi:"妹妹", pinyin:"mèimei", meaning:"Em gái", example:"她是我妹妹。"},
+      {hanzi:"姐姐", pinyin:"jiějie", meaning:"Chị gái", example:"她是我姐姐。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["你","忙","吗"], punct:"？"},
+      {chunks:["我","很","好"], punct:"。"},
+      {chunks:["汉语","不","难"], punct:"。"},
+      {chunks:["他","是","我","爸爸"], punct:"。"},
+      {chunks:["她","是","我","妹妹"], punct:"。"},
+      {chunks:["太","难","了"], punct:"。"}
+    ]
+  },
+  {
+    id: "bai3",
+    number: 3,
+    shortTitle: "Bài 3",
+    title: "Bài 3 – 明天见",
+    vocabulary: [
+      {hanzi:"学", pinyin:"xué", meaning:"Học", example:"我学英语。"},
+      {hanzi:"英语", pinyin:"yīngyǔ", meaning:"Tiếng Anh", example:"你学英语吗？"},
+      {hanzi:"汉语", pinyin:"Hànyǔ", meaning:"Tiếng Trung", example:"我学汉语。"},
+      {hanzi:"越南语", pinyin:"Yuènányǔ", meaning:"Tiếng Việt", example:"她学越南语。"},
+      {hanzi:"法语", pinyin:"Fǎyǔ", meaning:"Tiếng Pháp", example:"他学法语。"},
+      {hanzi:"德语", pinyin:"Déyǔ", meaning:"Tiếng Đức", example:"我学德语。"},
+      {hanzi:"日语", pinyin:"Rìyǔ", meaning:"Tiếng Nhật", example:"她学日语。"},
+      {hanzi:"韩国语", pinyin:"Hánguóyǔ", meaning:"Tiếng Hàn Quốc", example:"他学韩国语。"},
+      {hanzi:"俄语", pinyin:"Èyǔ", meaning:"Tiếng Nga", example:"我学俄语。"},
+      {hanzi:"西班牙语", pinyin:"Xībānyáyǔ", meaning:"Tiếng Tây Ban Nha", example:"她学西班牙语。"},
+      {hanzi:"阿拉伯语", pinyin:"Ālābóyǔ", meaning:"Tiếng Ả Rập", example:"他学阿拉伯语。"},
+      {hanzi:"对", pinyin:"duì", meaning:"Đúng, đúng rồi", example:"你是老师吗？对。"},
+      {hanzi:"明天", pinyin:"míngtiān", meaning:"Ngày mai", example:"明天见！"},
+      {hanzi:"见", pinyin:"jiàn", meaning:"Gặp", example:"明天见。"},
+      {hanzi:"去", pinyin:"qù", meaning:"Đi, đến", example:"你去邮局吗？"},
+      {hanzi:"邮局", pinyin:"yóujú", meaning:"Bưu điện", example:"我去邮局。"},
+      {hanzi:"寄", pinyin:"jì", meaning:"Gửi", example:"我寄信。"},
+      {hanzi:"信", pinyin:"xìn", meaning:"Thư", example:"你寄信吗？"},
+      {hanzi:"银行", pinyin:"yínháng", meaning:"Ngân hàng", example:"我不去银行。"},
+      {hanzi:"取", pinyin:"qǔ", meaning:"Rút, lấy", example:"我取钱。"},
+      {hanzi:"钱", pinyin:"qián", meaning:"Tiền", example:"你取钱吗？"},
+      {hanzi:"六", pinyin:"liù", meaning:"Sáu", example:"六块钱。"},
+      {hanzi:"七", pinyin:"qī", meaning:"Bảy", example:"七块钱。"},
+      {hanzi:"九", pinyin:"jiǔ", meaning:"Chín", example:"九块钱。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["我","学","英语"], punct:"。"},
+      {chunks:["你","去","邮局","吗"], punct:"？"},
+      {chunks:["我","寄","信"], punct:"。"},
+      {chunks:["我","不","去","银行"], punct:"。"},
+      {chunks:["我","取","钱"], punct:"。"},
+      {chunks:["明天","见"], punct:"。"}
+    ],
+    // Bài khóa — hội thoại mẫu của bài học
+    dialogues: [
+      {
+        title: "Bài khóa 1: 学汉语",
+        location: "Học tiếng Trung",
+        lines: [
+          {speaker:"A", hanzi:"你学英语吗？", pinyin:"Nǐ xué Yīngyǔ ma?", meaning:"Bạn học tiếng Anh phải không?"},
+          {speaker:"B", hanzi:"不，学汉语。", pinyin:"Bù, xué Hànyǔ.", meaning:"Không, tớ học tiếng Trung."},
+          {speaker:"A", hanzi:"去北京吗？", pinyin:"Qù Běijīng ma?", meaning:"Đi Bắc Kinh đúng không?"},
+          {speaker:"B", hanzi:"对。", pinyin:"Duì.", meaning:"Đúng vậy."}
+        ]
+      },
+      {
+        title: "Bài khóa 2: 明天见",
+        location: "Ngày mai gặp",
+        lines: [
+          {speaker:"A", hanzi:"你去邮局寄信吗？", pinyin:"Nǐ qù yóujú jì xìn ma?", meaning:"Có phải bạn đến bưu điện gửi thư đúng không?"},
+          {speaker:"B", hanzi:"不去。去银行取钱。", pinyin:"Bú qù. Qù yínháng qǔ qián.", meaning:"Không đi. Đến ngân hàng rút tiền."},
+          {speaker:"A", hanzi:"明天见！", pinyin:"Míngtiān jiàn!", meaning:"Ngày mai gặp!"},
+          {speaker:"B", hanzi:"明天见！", pinyin:"Míngtiān jiàn!", meaning:"Ngày mai gặp!"}
+        ]
+      }
+    ]
+  },
+  {
+    id: "bai4",
+    number: 4,
+    shortTitle: "Bài 4",
+    title: "Bài 4 – 你去哪儿?",
+    vocabulary: [
+      {hanzi:"今天", pinyin:"jīntiān", meaning:"Hôm nay", example:"今天星期三。"},
+      {hanzi:"天", pinyin:"tiān", meaning:"Ngày, trời", example:"今天天很好。"},
+      {hanzi:"昨天", pinyin:"zuótiān", meaning:"Hôm qua", example:"昨天星期二。"},
+      {hanzi:"星期", pinyin:"xīngqī", meaning:"Tuần, thứ", example:"今天星期几？"},
+      {hanzi:"星期一", pinyin:"xīngqīyī", meaning:"Thứ Hai", example:"我星期一去学校。"},
+      {hanzi:"星期二", pinyin:"xīngqī'èr", meaning:"Thứ Ba", example:"今天星期二。"},
+      {hanzi:"星期三", pinyin:"xīngqīsān", meaning:"Thứ Tư", example:"今天星期三。"},
+      {hanzi:"星期四", pinyin:"xīngqīsì", meaning:"Thứ Năm", example:"今天星期四。"},
+      {hanzi:"星期五", pinyin:"xīngqīwǔ", meaning:"Thứ Sáu", example:"我星期五休息。"},
+      {hanzi:"星期六", pinyin:"xīngqīliù", meaning:"Thứ Bảy", example:"她星期六不上班。"},
+      {hanzi:"星期天", pinyin:"xīngqītiān", meaning:"Chủ nhật", example:"星期天我不上课。"},
+      {hanzi:"星期日", pinyin:"xīngqīrì", meaning:"Chủ nhật (cách gọi khác)", example:"今天是星期日。"},
+      {hanzi:"几", pinyin:"jǐ", meaning:"Mấy", example:"今天星期几？"},
+      {hanzi:"二", pinyin:"èr", meaning:"Hai", example:"今天星期二。"},
+      {hanzi:"三", pinyin:"sān", meaning:"Ba", example:"今天星期三。"},
+      {hanzi:"四", pinyin:"sì", meaning:"Bốn", example:"今天星期四。"},
+      {hanzi:"哪儿", pinyin:"nǎr", meaning:"Ở đâu", example:"学校在哪儿？"},
+      {hanzi:"那儿", pinyin:"nàr", meaning:"Ở đó, nơi đó", example:"学校在那儿。"},
+      {hanzi:"我", pinyin:"wǒ", meaning:"Tôi", example:"我回学校。"},
+      {hanzi:"回", pinyin:"huí", meaning:"Về, trở về", example:"你回学校吗？"},
+      {hanzi:"学校", pinyin:"xuéxiào", meaning:"Trường học", example:"我去学校。"},
+      {hanzi:"再见", pinyin:"zàijiàn", meaning:"Tạm biệt", example:"老师，再见！"},
+      {hanzi:"对不起", pinyin:"duìbuqǐ", meaning:"Xin lỗi", example:"老师，对不起！"},
+      {hanzi:"没关系", pinyin:"méiguānxi", meaning:"Không có gì, không sao", example:"对不起！没关系。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["今天","星期三"], punct:"。"},
+      {chunks:["学校","在","哪儿"], punct:"？"},
+      {chunks:["我","去","学校"], punct:"。"},
+      {chunks:["你","回","学校","吗"], punct:"？"},
+      {chunks:["我","回","学校"], punct:"。"},
+      {chunks:["今天","星期","几"], punct:"？"}
+    ],
+    // Bài khóa — hội thoại mẫu của bài học
+    dialogues: [
+      {
+        title: "Bài khóa 1: 你去哪儿？",
+        location: "Bạn đi đâu?",
+        lines: [
+          {speaker:"A", hanzi:"今天星期几？", pinyin:"Jīntiān xīngqī jǐ?", meaning:"Hôm nay là thứ mấy?"},
+          {speaker:"B", hanzi:"今天星期二（一、三、四、五、六、天）。", pinyin:"Jīntiān xīngqī èr (yī, sān, sì, wǔ, liù, tiān).", meaning:"Hôm nay là thứ 3 (thứ 2, 4, 5, 6, 7, chủ nhật)."},
+          {speaker:"A", hanzi:"你去哪儿？", pinyin:"Nǐ qù nǎr?", meaning:"Cậu đi đâu thế?"},
+          {speaker:"B", hanzi:"我去天安门，你去不去？", pinyin:"Wǒ qù Tiān'ānmén, nǐ qù bú qù?", meaning:"Tớ đi đến Thiên An Môn, cậu có đi không?"},
+          {speaker:"A", hanzi:"不去，我回学校。", pinyin:"Bú qù, wǒ huí xuéxiào.", meaning:"Không, tớ về trường."},
+          {speaker:"B", hanzi:"再见！", pinyin:"Zàijiàn!", meaning:"Tạm biệt."},
+          {speaker:"A", hanzi:"再见！", pinyin:"Zàijiàn!", meaning:"Tạm biệt."}
+        ]
+      },
+      {
+        title: "Bài khóa 2: 对不起！",
+        location: "Xin lỗi",
+        lines: [
+          {speaker:"A", hanzi:"对不起！", pinyin:"Duìbuqǐ!", meaning:"Xin lỗi!"},
+          {speaker:"B", hanzi:"没关系！", pinyin:"Méiguānxi!", meaning:"Không có gì!"}
+        ]
+      }
+    ]
+  },
+  {
+    id: "bai5",
+    number: 5,
+    shortTitle: "Bài 5",
+    title: "Bài 5 – 这是王老师",
+    vocabulary: [
+      {hanzi:"这", pinyin:"zhè", meaning:"Đây, này", example:"这是我的书。"},
+      {hanzi:"是", pinyin:"shì", meaning:"Là", example:"我是学生。"},
+      {hanzi:"老师", pinyin:"lǎoshī", meaning:"Thầy giáo, cô giáo", example:"她是我的老师。"},
+      {hanzi:"您", pinyin:"nín", meaning:"Ngài (xưng hô lịch sự)", example:"您好，老师！"},
+      {hanzi:"请", pinyin:"qǐng", meaning:"Mời", example:"请进！"},
+      {hanzi:"进", pinyin:"jìn", meaning:"Vào", example:"请进教室。"},
+      {hanzi:"坐", pinyin:"zuò", meaning:"Ngồi", example:"请坐。"},
+      {hanzi:"喝", pinyin:"hē", meaning:"Uống", example:"我喝茶。"},
+      {hanzi:"茶", pinyin:"chá", meaning:"Trà, chè", example:"这是中国茶。"},
+      {hanzi:"谢谢", pinyin:"xièxie", meaning:"Cảm ơn", example:"谢谢老师。"},
+      {hanzi:"不客气", pinyin:"bú kèqi", meaning:"Không có gì", example:"不客气！"},
+      {hanzi:"客气", pinyin:"kèqi", meaning:"Khách khí, lịch sự", example:"不用客气。"},
+      {hanzi:"工作", pinyin:"gōngzuò", meaning:"Công việc; làm việc", example:"我爸爸在学校工作。"},
+      {hanzi:"身体", pinyin:"shēntǐ", meaning:"Sức khỏe, thân thể", example:"你身体好吗？"},
+      {hanzi:"十", pinyin:"shí", meaning:"Mười", example:"我有十本书。"},
+      {hanzi:"日", pinyin:"rì", meaning:"Ngày", example:"今天是十月十日。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["我","是","学生"], punct:"。"},
+      {chunks:["请","进","教室"], punct:"。"},
+      {chunks:["我","喝","茶"], punct:"。"},
+      {chunks:["谢谢","老师"], punct:"。"},
+      {chunks:["你","身体","好","吗"], punct:"？"},
+      {chunks:["我","有","十","本","书"], punct:"。"}
+    ],
+    // Bài khóa — hội thoại mẫu của bài học
+    // Lưu ý: bài gốc ghi các lượt thoại bằng A/B/C/D; mình gộp D vào C vì nội dung
+    // cho thấy đây vẫn là cùng một người (thầy Vương) hỏi tiếp — bạn xem lại giúp mình nhé.
+    dialogues: [
+      {
+        title: "Bài khóa",
+        location: "Ở nhà",
+        lines: [
+          {speaker:"A", hanzi:"这是王老师，这是我爸爸。", pinyin:"Zhè shì Wáng lǎoshī, zhè shì wǒ bàba.", meaning:"Đây là thầy giáo Vương, đây là bố của tôi."},
+          {speaker:"B", hanzi:"王老师，您好！", pinyin:"Wáng lǎoshī, nín hǎo!", meaning:"Thầy Vương, chào thầy!"},
+          {speaker:"C", hanzi:"您好！请进！请坐！请喝茶！", pinyin:"Nín hǎo! Qǐng jìn! Qǐng zuò! Qǐng hē chá!", meaning:"Chào bác! Mời bác vào! Mời bác ngồi! Mời bác uống trà!"},
+          {speaker:"B", hanzi:"谢谢！", pinyin:"Xièxie!", meaning:"Cảm ơn thầy!"},
+          {speaker:"C", hanzi:"不客气！", pinyin:"Bú kèqi!", meaning:"Không có gì!"},
+          {speaker:"C", hanzi:"工作忙吗？", pinyin:"Gōngzuò máng ma?", meaning:"Công việc của bác có bận không?"},
+          {speaker:"B", hanzi:"不太忙。", pinyin:"Bú tài máng.", meaning:"Không bận lắm."},
+          {speaker:"C", hanzi:"身体好吗？", pinyin:"Shēntǐ hǎo ma?", meaning:"Bác có khỏe không ạ?"},
+          {speaker:"B", hanzi:"很好！", pinyin:"Hěn hǎo!", meaning:"Rất khỏe!"}
+        ]
+      }
+    ]
+  },
+  {
+    id: "bai6",
+    number: 6,
+    shortTitle: "Bài 6",
+    title: "Bài 6 – 我学习汉语",
+    vocabulary: [
+      {hanzi:"请问", pinyin:"qǐngwèn", meaning:"Xin hỏi", example:"请问您贵姓？"},
+      {hanzi:"贵姓", pinyin:"guìxìng", meaning:"Quý danh", example:"请问，您贵姓？"},
+      {hanzi:"姓", pinyin:"xìng", meaning:"Họ", example:"你姓什么？"},
+      {hanzi:"叫", pinyin:"jiào", meaning:"Tên là", example:"我叫张一明。"},
+      {hanzi:"名字", pinyin:"míngzi", meaning:"Tên", example:"你叫什么名字？"},
+      {hanzi:"哪", pinyin:"nǎ", meaning:"Nào", example:"你要选哪个？"},
+      {hanzi:"国", pinyin:"guó", meaning:"Quốc gia", example:"你是哪国人？"},
+      {hanzi:"人", pinyin:"rén", meaning:"Người", example:"里边有一个人。"},
+      {hanzi:"学习", pinyin:"xuéxí", meaning:"Học", example:"我学习汉语。"},
+      {hanzi:"汉字", pinyin:"hànzì", meaning:"Chữ Hán", example:"他已经买了一本英汉字典。"},
+      {hanzi:"发音", pinyin:"fāyīn", meaning:"Phát âm", example:"他的发音很准。"},
+      {hanzi:"什么", pinyin:"shénme", meaning:"Cái gì", example:"你学习什么？"},
+      {hanzi:"书", pinyin:"shū", meaning:"Sách", example:"这是谁的书？"},
+      {hanzi:"谁", pinyin:"shéi", meaning:"Ai", example:"谁偷了你的手机？"},
+      {hanzi:"的", pinyin:"de", meaning:"Trợ từ kết cấu", example:"他是我的朋友。"},
+      {hanzi:"那", pinyin:"nà", meaning:"Đó", example:"那是我家。"},
+      {hanzi:"杂志", pinyin:"zázhì", meaning:"Tạp chí", example:"这些是外语杂志。"},
+      {hanzi:"文", pinyin:"wén", meaning:"Ngôn ngữ", example:"她想学法文。"},
+      {hanzi:"朋友", pinyin:"péngyou", meaning:"Bạn bè", example:"他经常和朋友们在外吃午饭。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["我","学习","汉语"], punct:"。"},
+      {chunks:["你","叫","什么","名字"], punct:"？"},
+      {chunks:["请问","您","贵姓"], punct:"？"},
+      {chunks:["你","是","哪","国","人"], punct:"？"},
+      {chunks:["这","是","谁","的","书"], punct:"？"}
+    ]
+  },
+  {
+    id: "bai7",
+    number: 7,
+    shortTitle: "Bài 7",
+    title: "Bài 7 – 你吃什么",
+    vocabulary: [
+      {hanzi:"中午", pinyin:"zhōngwǔ", meaning:"Buổi trưa", example:"今天中午我们吃米饭。"},
+      {hanzi:"吃", pinyin:"chī", meaning:"Ăn", example:"我吃饺子。"},
+      {hanzi:"饭", pinyin:"fàn", meaning:"Cơm, bữa ăn", example:"我们吃饭吧。"},
+      {hanzi:"食堂", pinyin:"shítáng", meaning:"Nhà ăn", example:"食堂在哪儿？"},
+      {hanzi:"馒头", pinyin:"mántou", meaning:"Bánh bao chay", example:"我喜欢吃馒头。"},
+      {hanzi:"米饭", pinyin:"mǐfàn", meaning:"Cơm", example:"我要一碗米饭。"},
+      {hanzi:"米", pinyin:"mǐ", meaning:"Gạo", example:"我买一些米。"},
+      {hanzi:"要", pinyin:"yào", meaning:"Muốn, cần", example:"我要一杯茶。"},
+      {hanzi:"个", pinyin:"gè", meaning:"Cái (lượng từ)", example:"我要一个包子。"},
+      {hanzi:"碗", pinyin:"wǎn", meaning:"Bát", example:"两碗米饭。"},
+      {hanzi:"鸡蛋", pinyin:"jīdàn", meaning:"Trứng", example:"我吃一个鸡蛋。"},
+      {hanzi:"鸡", pinyin:"jī", meaning:"Gà", example:"我喜欢鸡。"},
+      {hanzi:"蛋", pinyin:"dàn", meaning:"Trứng", example:"鸡蛋很好吃。"},
+      {hanzi:"汤", pinyin:"tāng", meaning:"Canh", example:"我喝汤。"},
+      {hanzi:"啤酒", pinyin:"píjiǔ", meaning:"Bia", example:"他喝啤酒。"},
+      {hanzi:"酒", pinyin:"jiǔ", meaning:"Rượu", example:"我爸爸喜欢喝酒。"},
+      {hanzi:"这些", pinyin:"zhèxiē", meaning:"Những... này", example:"这些菜很好吃。"},
+      {hanzi:"些", pinyin:"xiē", meaning:"Vài, những", example:"我买一些水果。"},
+      {hanzi:"一些", pinyin:"yìxiē", meaning:"Một số, một ít", example:"我有一些钱。"},
+      {hanzi:"那些", pinyin:"nàxiē", meaning:"Những... kia", example:"那些书是谁的？"},
+      {hanzi:"饺子", pinyin:"jiǎozi", meaning:"Há cảo, bánh chẻo", example:"我喜欢吃饺子。"},
+      {hanzi:"包子", pinyin:"bāozi", meaning:"Bánh bao", example:"我要两个包子。"},
+      {hanzi:"面条", pinyin:"miàntiáo", meaning:"Mì sợi", example:"我喜欢吃面条。"},
+      {hanzi:"去", pinyin:"qù", meaning:"Đi", example:"我去食堂。"},
+      {hanzi:"哪儿", pinyin:"nǎr", meaning:"Đâu", example:"食堂在哪儿？"},
+      {hanzi:"教室", pinyin:"jiàoshì", meaning:"Phòng học", example:"我们在教室。"},
+      {hanzi:"几", pinyin:"jǐ", meaning:"Mấy", example:"你要几个？"},
+      {hanzi:"吗", pinyin:"ma", meaning:"Trợ từ nghi vấn", example:"你吃吗？"},
+      {hanzi:"喝", pinyin:"hē", meaning:"Uống", example:"你喝什么？"},
+      {hanzi:"不", pinyin:"bù", meaning:"Không", example:"不吃，我吃米饭。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["我","吃","饺子"], punct:"。"},
+      {chunks:["食堂","在","哪儿"], punct:"？"},
+      {chunks:["我","要","一碗","米饭"], punct:"。"},
+      {chunks:["我","喜欢","吃","面条"], punct:"。"},
+      {chunks:["他","喝","啤酒"], punct:"。"},
+      {chunks:["我","去","食堂"], punct:"。"},
+      {chunks:["你","要","几个"], punct:"？"}
+    ],
+    // Bài khóa — hội thoại mẫu của bài học
+    dialogues: [
+      {
+        title: "Bài khóa 1",
+        location: "Trong phòng học",
+        lines: [
+          {speaker:"麦克", hanzi:"中午你去哪儿吃饭？", pinyin:"Zhōngwǔ nǐ qù nǎ'r chīfàn?", meaning:"Trưa nay bạn đi đâu ăn trưa?"},
+          {speaker:"玛丽", hanzi:"我去食堂。", pinyin:"Wǒ qù shítáng.", meaning:"Tôi đến nhà ăn."}
+        ]
+      },
+      {
+        title: "Bài khóa 2",
+        location: "Ở nhà ăn",
+        lines: [
+          {speaker:"麦克", hanzi:"你吃什么？", pinyin:"Nǐ chī shénme?", meaning:"Bạn ăn gì?"},
+          {speaker:"玛丽", hanzi:"我吃馒头。", pinyin:"Wǒ chī mántou.", meaning:"Tôi ăn bánh bao chay."},
+          {speaker:"麦克", hanzi:"你要几个？", pinyin:"Nǐ yào jǐ gè?", meaning:"Bạn muốn ăn mấy cái?"},
+          {speaker:"玛丽", hanzi:"一个。你吃吗？", pinyin:"Yí gè. Nǐ chī ma?", meaning:"Một cái thôi. Cậu có ăn không?"},
+          {speaker:"麦克", hanzi:"不吃，我吃米饭。你喝什么？", pinyin:"Bù chī, wǒ chī mǐfàn. Nǐ hē shénme?", meaning:"Không, mình ăn cơm. Bạn uống gì?"},
+          {speaker:"玛丽", hanzi:"我要一碗鸡蛋汤。你喝吗？", pinyin:"Wǒ yào yì wǎn jīdàn tāng. Nǐ hē ma?", meaning:"Mình muốn một bát canh trứng. Cậu có uống không?"},
+          {speaker:"麦克", hanzi:"不喝，我喝啤酒。", pinyin:"Bù hē, wǒ hē píjiǔ.", meaning:"Không, mình uống bia."},
+          {speaker:"玛丽", hanzi:"这些是什么？", pinyin:"Zhèxiē shì shénme?", meaning:"Đây là những gì vậy?"},
+          {speaker:"麦克", hanzi:"这是饺子，这是包子，那是面条。", pinyin:"Zhè shì jiǎozi, zhè shì bāozi, nà shì miàntiáo.", meaning:"Đây là bánh chẻo, đây là bánh bao, kia là mì sợi."}
+        ]
+      }
+    ]
+  },
+  {
+    id: "bai8",
+    number: 8,
+    shortTitle: "Bài 8",
+    title: "Bài 8 – 苹果一斤多少钱",
+    vocabulary: [
+      {hanzi:"买", pinyin:"mǎi", meaning:"Mua", example:"我买苹果。"},
+      {hanzi:"水果", pinyin:"shuǐguǒ", meaning:"Hoa quả", example:"我喜欢吃水果。"},
+      {hanzi:"苹果", pinyin:"píngguǒ", meaning:"Táo", example:"我买两个苹果。"},
+      {hanzi:"斤", pinyin:"jīn", meaning:"Cân (0,5 kg)", example:"我要一斤苹果。"},
+      {hanzi:"公斤", pinyin:"gōngjīn", meaning:"Kilôgam (kg)", example:"我买一公斤橘子。"},
+      {hanzi:"贵", pinyin:"guì", meaning:"Đắt", example:"苹果很贵。"},
+      {hanzi:"了", pinyin:"le", meaning:"Trợ từ (đã xảy ra)", example:"我买了苹果。"},
+      {hanzi:"吧", pinyin:"ba", meaning:"Trợ từ (gợi ý, đề nghị)", example:"我们走吧。"},
+      {hanzi:"多少", pinyin:"duōshao", meaning:"Bao nhiêu", example:"这个多少钱？"},
+      {hanzi:"多", pinyin:"duō", meaning:"Nhiều", example:"人很多。"},
+      {hanzi:"少", pinyin:"shǎo", meaning:"Ít", example:"今天人很少。"},
+      {hanzi:"块", pinyin:"kuài", meaning:"Đồng (kuài/nguyên — đơn vị tiền tệ Trung Quốc)", example:"一斤苹果十块钱。"},
+      {hanzi:"角", pinyin:"jiǎo", meaning:"Hào (1/10 tệ)", example:"五角钱。"},
+      {hanzi:"分", pinyin:"fēn", meaning:"Xu (1/100 tệ)", example:"一分钱。"},
+      {hanzi:"还", pinyin:"hái", meaning:"Còn, vẫn", example:"我还要两个苹果。"},
+      {hanzi:"别的", pinyin:"bié de", meaning:"Khác", example:"你还有别的吗？"},
+      {hanzi:"橘子", pinyin:"júzi", meaning:"Quả quýt", example:"我喜欢吃橘子。"},
+      {hanzi:"怎么", pinyin:"zěnme", meaning:"Thế nào", example:"怎么卖？"},
+      {hanzi:"卖", pinyin:"mài", meaning:"Bán", example:"他卖水果。"},
+      {hanzi:"两", pinyin:"liǎng", meaning:"Hai", example:"我要两个苹果。"},
+      {hanzi:"一共", pinyin:"yígòng", meaning:"Tổng cộng", example:"一共二十块。"},
+      {hanzi:"给", pinyin:"gěi", meaning:"Đưa, cho", example:"给你。"},
+      {hanzi:"找", pinyin:"zhǎo", meaning:"Trả lại (tiền thừa), tìm", example:"找你五块钱。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["我","买","苹果"], punct:"。"},
+      {chunks:["苹果","很","贵"], punct:"。"},
+      {chunks:["他","卖","水果"], punct:"。"},
+      {chunks:["我","要","两个","苹果"], punct:"。"},
+      {chunks:["一共","二十","块"], punct:"。"},
+      {chunks:["你","还有","别的","吗"], punct:"？"},
+      {chunks:["这个","多少","钱"], punct:"？"}
+    ],
+    // Bài khóa — hội thoại mẫu của bài học
+    // Lưu ý: bài gốc không kèm bản dịch tiếng Việt cho các câu thoại,
+    // mình đã tự dịch sát nghĩa — bạn xem lại giúp mình nhé.
+    dialogues: [
+      {
+        title: "Bài khóa",
+        location: "Tại quầy hoa quả — B đang mua trái cây",
+        lines: [
+          {speaker:"A (Người bán)", hanzi:"你买什么？", pinyin:"Nǐ mǎi shénme?", meaning:"Bạn mua gì vậy?"},
+          {speaker:"B (Người mua)", hanzi:"我买水果。苹果一斤多少钱？", pinyin:"Wǒ mǎi shuǐguǒ. Píngguǒ yī jīn duōshao qián?", meaning:"Tôi mua hoa quả. Táo một cân bao nhiêu tiền?"},
+          {speaker:"A (Người bán)", hanzi:"三块。", pinyin:"Sān kuài.", meaning:"Ba tệ."},
+          {speaker:"B (Người mua)", hanzi:"三块？太贵了。两块五吧。", pinyin:"Sān kuài? Tài guì le. Liǎng kuài wǔ ba.", meaning:"Ba tệ? Đắt quá. Hai tệ rưỡi thôi."},
+          {speaker:"A (Người bán)", hanzi:"你要几斤？", pinyin:"Nǐ yào jǐ jīn?", meaning:"Bạn muốn mấy cân?"},
+          {speaker:"B (Người mua)", hanzi:"我买五斤。", pinyin:"Wǒ mǎi wǔ jīn.", meaning:"Tôi mua năm cân."},
+          {speaker:"A (Người bán)", hanzi:"你还要别的吗？", pinyin:"Nǐ hái yào bié de ma?", meaning:"Bạn còn muốn thứ gì khác không?"},
+          {speaker:"B (Người mua)", hanzi:"橘子怎么卖？", pinyin:"Júzi zěnme mài?", meaning:"Quýt bán thế nào?"},
+          {speaker:"A (Người bán)", hanzi:"两块。", pinyin:"Liǎng kuài.", meaning:"Hai tệ."},
+          {speaker:"B (Người mua)", hanzi:"要两斤。一共多少钱？", pinyin:"Yào liǎng jīn. Yígòng duōshao qián?", meaning:"Lấy hai cân. Tổng cộng bao nhiêu tiền?"},
+          {speaker:"A (Người bán)", hanzi:"一共十六块五（毛）。你给十六块吧。", pinyin:"Yígòng shíliù kuài wǔ (máo). Nǐ gěi shíliù kuài ba.", meaning:"Tổng cộng mười sáu tệ rưỡi. Bạn đưa mười sáu tệ thôi."},
+          {speaker:"B (Người mua)", hanzi:"给你钱。", pinyin:"Gěi nǐ qián.", meaning:"Đây, tiền của bạn."},
+          {speaker:"A (Người bán)", hanzi:"这是五十，找您三十四块。", pinyin:"Zhè shì wǔshí, zhǎo nín sānshísì kuài.", meaning:"Đây là năm mươi, trả lại bạn ba mươi tư tệ."}
+        ]
+      }
+    ]
+  },
+  {
+    id: "bai9",
+    number: 9,
+    shortTitle: "Bài 9",
+    title: "Bài 9 – 我换人民币",
+    vocabulary: [
+      {hanzi:"下午", pinyin:"xiàwǔ", meaning:"Buổi chiều", example:"我下午去图书馆。"},
+      {hanzi:"上午", pinyin:"shàngwǔ", meaning:"Buổi sáng", example:"我上午上课。"},
+      {hanzi:"图书馆", pinyin:"túshūguǎn", meaning:"Thư viện", example:"图书馆在哪儿？"},
+      {hanzi:"要", pinyin:"yào", meaning:"Muốn, cần", example:"我要换人民币。"},
+      {hanzi:"换", pinyin:"huàn", meaning:"Đổi, thay", example:"我想换钱。"},
+      {hanzi:"小姐", pinyin:"xiǎojiě", meaning:"Cô, cô gái", example:"小姐，请问……"},
+      {hanzi:"营业员", pinyin:"yíngyèyuán", meaning:"Nhân viên giao dịch, nhân viên cửa hàng", example:"营业员很热情。"},
+      {hanzi:"人民币", pinyin:"rénmínbì", meaning:"Đồng Nhân dân tệ (RMB)", example:"我没有人民币。"},
+      {hanzi:"百", pinyin:"bǎi", meaning:"Trăm", example:"一百块钱。"},
+      {hanzi:"千", pinyin:"qiān", meaning:"Nghìn", example:"一千个人。"},
+      {hanzi:"万", pinyin:"wàn", meaning:"Mười nghìn, vạn", example:"一万块钱。"},
+      {hanzi:"美元", pinyin:"měiyuán", meaning:"Đô la Mỹ (USD)", example:"一美元是多少人民币？"},
+      {hanzi:"港币", pinyin:"gǎngbì", meaning:"Đô la Hồng Kông (HKD)", example:"我有港币。"},
+      {hanzi:"日元", pinyin:"rìyuán", meaning:"Đồng Yên Nhật (JPY)", example:"他换日元。"},
+      {hanzi:"欧元", pinyin:"ōuyuán", meaning:"Đồng Euro (EUR)", example:"欧元很常用。"},
+      {hanzi:"英镑", pinyin:"yīngbàng", meaning:"Bảng Anh (GBP)", example:"他有英镑。"},
+      {hanzi:"韩元", pinyin:"Hányuán", meaning:"Won Hàn Quốc (KRW)", example:"我换韩元。"},
+      {hanzi:"越南盾", pinyin:"Yuènándùn", meaning:"Đồng Việt Nam (VND)", example:"我用越南盾。"},
+      {hanzi:"泰铢", pinyin:"Tàizhū", meaning:"Baht Thái Lan (THB)", example:"他换泰铢。"},
+      {hanzi:"新加坡元", pinyin:"Xīnjiāpō yuán", meaning:"Đô la Singapore (SGD)", example:"她有新加坡元。"},
+      {hanzi:"等", pinyin:"děng", meaning:"Đợi, chờ", example:"请等一下。"},
+      {hanzi:"一会儿", pinyin:"yíhuǐr", meaning:"Một lát", example:"请等一会儿。"},
+      {hanzi:"先生", pinyin:"xiānsheng", meaning:"Ông, ngài", example:"王先生，您好！"},
+      {hanzi:"数", pinyin:"shǔ", meaning:"Đếm", example:"请数一下钱。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["我","要","换","人民币"], punct:"。"},
+      {chunks:["图书馆","在","哪儿"], punct:"？"},
+      {chunks:["我","没有","人民币"], punct:"。"},
+      {chunks:["请","等","一会儿"], punct:"。"},
+      {chunks:["他","换","日元"], punct:"。"},
+      {chunks:["请","数","一下","钱"], punct:"。"}
+    ],
+    // Bài khóa — hội thoại mẫu của bài học
+    dialogues: [
+      {
+        title: "Bài khóa 1",
+        location: "Trước khi đi",
+        lines: [
+          {speaker:"玛丽", hanzi:"下午我去图书馆，你去不去？", pinyin:"Xiàwǔ wǒ qù túshūguǎn, nǐ qù bù qù?", meaning:"Chiều nay tôi đi đến thư viện, bạn đi không?"},
+          {speaker:"麦克", hanzi:"我不去，我要去银行换钱。", pinyin:"Wǒ bù qù, wǒ yào qù yínháng huàn qián.", meaning:"Tôi không đi, tôi muốn đến ngân hàng đổi tiền."}
+        ]
+      },
+      {
+        title: "Bài khóa 2",
+        location: "Đổi tiền ở ngân hàng Trung Quốc",
+        lines: [
+          {speaker:"麦克", hanzi:"小姐，我换钱。", pinyin:"Xiǎojiě, wǒ huàn qián.", meaning:"Chị ơi, tôi đổi tiền."},
+          {speaker:"营业员", hanzi:"你换什么钱？", pinyin:"Nǐ huàn shénme qián?", meaning:"Anh đổi tiền gì ạ?"},
+          {speaker:"麦克", hanzi:"我换人民币。", pinyin:"Wǒ huàn rénmínbì.", meaning:"Tôi đổi nhân dân tệ."},
+          {speaker:"营业员", hanzi:"换多少？", pinyin:"Huàn duōshǎo?", meaning:"Đổi bao nhiêu ạ?"},
+          {speaker:"麦克", hanzi:"二百美元。", pinyin:"Èrbǎi měiyuán.", meaning:"200 đô la Mỹ."},
+          {speaker:"营业员", hanzi:"请等一会儿。先生，给您钱。请数数。", pinyin:"Qǐng děng yīhuǐ'er. Xiānsheng, gěi nín qián. Qǐng shǔ shǔ.", meaning:"Xin đợi một lát. Thưa ngài, tiền của ngài đây. Xin mời đếm!"},
+          {speaker:"麦克", hanzi:"对了，谢谢。", pinyin:"Duìle, xièxie.", meaning:"Đúng rồi, cảm ơn."},
+          {speaker:"营业员", hanzi:"不客气。", pinyin:"Bú kèqi.", meaning:"Không có gì ạ!"}
+        ]
+      }
+    ]
+  },
+  {
+    id: "bai10",
+    number: 10,
+    shortTitle: "Bài 10",
+    title: "Bài 10 – 他住哪儿？",
+    vocabulary: [
+      {hanzi:"办公室", pinyin:"bàngōngshì", meaning:"Văn phòng", example:"办公室在哪儿？"},
+      {hanzi:"办公", pinyin:"bàngōng", meaning:"Làm việc (tại cơ quan)", example:"我爸爸在办公室办公。"},
+      {hanzi:"职员", pinyin:"zhíyuán", meaning:"Nhân viên", example:"他是银行职员。"},
+      {hanzi:"找", pinyin:"zhǎo", meaning:"Tìm", example:"你找谁？"},
+      {hanzi:"在", pinyin:"zài", meaning:"Ở, có mặt ở", example:"王老师在吗？"},
+      {hanzi:"家", pinyin:"jiā", meaning:"Nhà", example:"我在家。"},
+      {hanzi:"呢", pinyin:"ne", meaning:"Trợ từ nghi vấn", example:"王老师呢？"},
+      {hanzi:"住", pinyin:"zhù", meaning:"Ở, cư trú", example:"你住哪儿？"},
+      {hanzi:"楼", pinyin:"lóu", meaning:"Tầng, tòa nhà", example:"我住五楼。"},
+      {hanzi:"门", pinyin:"mén", meaning:"Cửa", example:"请进门。"},
+      {hanzi:"房间", pinyin:"fángjiān", meaning:"Phòng", example:"我的房间在二楼。"},
+      {hanzi:"号", pinyin:"hào", meaning:"Số", example:"你住几号？"},
+      {hanzi:"知道", pinyin:"zhīdào", meaning:"Biết", example:"你知道吗？"},
+      {hanzi:"电话", pinyin:"diànhuà", meaning:"Điện thoại", example:"这是我的电话。"},
+      {hanzi:"电话号码", pinyin:"diànhuà hàomǎ", meaning:"Số điện thoại", example:"这是我的电话号码。"},
+      {hanzi:"打电话", pinyin:"dǎ diànhuà", meaning:"Gọi điện thoại", example:"我打电话给他。"},
+      {hanzi:"接电话", pinyin:"jiē diànhuà", meaning:"Nghe điện thoại", example:"他在接电话。"},
+      {hanzi:"电话本", pinyin:"diànhuàběn", meaning:"Danh bạ điện thoại", example:"我的电话本在这儿。"},
+      {hanzi:"号码", pinyin:"hàomǎ", meaning:"Số, mã số", example:"你的号码是多少？"},
+      {hanzi:"零", pinyin:"líng", meaning:"Số không", example:"零五六。"},
+      {hanzi:"手机", pinyin:"shǒujī", meaning:"Điện thoại di động", example:"这是我的手机。"},
+      {hanzi:"手", pinyin:"shǒu", meaning:"Tay", example:"这是我的手。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["你","找","谁"], punct:"？"},
+      {chunks:["我","在","家"], punct:"。"},
+      {chunks:["你","住","哪儿"], punct:"？"},
+      {chunks:["请","进","门"], punct:"。"},
+      {chunks:["你","知道","吗"], punct:"？"},
+      {chunks:["这","是","我的","手机"], punct:"。"}
+    ],
+    // Bài khóa — hội thoại mẫu của bài học
+    dialogues: [
+      {
+        title: "Bài khóa",
+        location: "Ở văn phòng",
+        lines: [
+          {speaker:"李昌浩", hanzi:"请问，这是办公室吗？", pinyin:"Qǐngwèn, zhè shì bàngōngshì ma?", meaning:"Xin hỏi, đây là văn phòng đúng không?"},
+          {speaker:"职员", hanzi:"是，你找谁？", pinyin:"Shì, nǐ zhǎo shéi?", meaning:"Phải, anh tìm ai?"},
+          {speaker:"李昌浩", hanzi:"王老师在吗？我是他的学生。", pinyin:"Wáng lǎoshī zài ma? Wǒ shì tā de xuéshēng.", meaning:"Giáo viên Vương có đây không? Tôi là học sinh của ông ấy."},
+          {speaker:"职员", hanzi:"他不在，他在家呢。", pinyin:"Tā bú zài, tā zài jiā ne.", meaning:"Ông ấy không ở đây, ông ấy ở nhà."},
+          {speaker:"李昌浩", hanzi:"他住哪儿？", pinyin:"Tā zhù nǎr?", meaning:"Ông ấy sống ở đâu?"},
+          {speaker:"职员", hanzi:"他住十八楼一门，房间号是601。", pinyin:"Tā zhù shíbā lóu yī mén, fángjiān hào shì 601.", meaning:"Ông ấy sống ở cửa số 1 lầu 18, phòng số 601."},
+          {speaker:"李昌浩", hanzi:"您知道他的电话号码吗？", pinyin:"Nín zhīdào tā de diànhuà hàomǎ ma?", meaning:"Anh biết số điện thoại của ông ấy không?"},
+          {speaker:"职员", hanzi:"知道，6293 1074。", pinyin:"Zhīdào, 6293 1074.", meaning:"Biết, 6293 1074."},
+          {speaker:"李昌浩", hanzi:"他的手机号码是多少？", pinyin:"Tā de shǒujī hàomǎ shì duōshao?", meaning:"Số điện thoại di động của ông ấy là bao nhiêu?"},
+          {speaker:"职员", hanzi:"不知道。", pinyin:"Bù zhīdào.", meaning:"Tôi không biết."},
+          {speaker:"李昌浩", hanzi:"谢谢您。", pinyin:"Xièxie nín.", meaning:"Cảm ơn anh."},
+          {speaker:"职员", hanzi:"不客气。", pinyin:"Bú kèqi.", meaning:"Không có gì."}
+        ]
+      }
+    ]
+  },
+  {
+    id: "bai11",
+    number: 11,
+    shortTitle: "Bài 11",
+    title: "Bài 11 – 我们都是留学生",
+    vocabulary: [
+      {hanzi:"秘书", pinyin:"mìshū", meaning:"Thư ký", example:"她是秘书。"},
+      {hanzi:"先", pinyin:"xiān", meaning:"Trước, trước tiên", example:"请先坐。"},
+      {hanzi:"介绍", pinyin:"jièshào", meaning:"Giới thiệu", example:"请介绍一下。"},
+      {hanzi:"一下", pinyin:"yíxià(r)", meaning:"Một chút", example:"请等一下。"},
+      {hanzi:"位", pinyin:"wèi", meaning:"Vị (lượng từ lịch sự chỉ người)", example:"这位先生是老师吗？"},
+      {hanzi:"教授", pinyin:"jiàoshòu", meaning:"Giáo sư", example:"他是教授。"},
+      {hanzi:"校长", pinyin:"xiàozhǎng", meaning:"Hiệu trưởng", example:"她是校长。"},
+      {hanzi:"欢迎", pinyin:"huānyíng", meaning:"Hoan nghênh, chào mừng", example:"欢迎你！"},
+      {hanzi:"留学生", pinyin:"liúxuéshēng", meaning:"Lưu học sinh", example:"她是留学生。"},
+      {hanzi:"留学", pinyin:"liúxué", meaning:"Du học", example:"他去中国留学。"},
+      {hanzi:"也", pinyin:"yě", meaning:"Cũng", example:"我也学汉语。"},
+      {hanzi:"我们", pinyin:"wǒmen", meaning:"Chúng tôi, chúng ta", example:"我们都是学生。"},
+      {hanzi:"你们", pinyin:"nǐmen", meaning:"Các bạn", example:"你们都是老师吗？"},
+      {hanzi:"他们", pinyin:"tāmen", meaning:"Họ", example:"他们都是留学生。"},
+      {hanzi:"都", pinyin:"dōu", meaning:"Đều", example:"我们都在学校。"},
+      {hanzi:"俩", pinyin:"liǎ", meaning:"Hai (khẩu ngữ)", example:"我们俩都是学生。"},
+      {hanzi:"学生", pinyin:"xuéshēng", meaning:"Học sinh, sinh viên", example:"你是学生吗？"},
+      {hanzi:"没什么", pinyin:"méishénme", meaning:"Không có gì", example:"谢谢！没什么。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["她","是","秘书"], punct:"。"},
+      {chunks:["他","是","教授"], punct:"。"},
+      {chunks:["欢迎","你"], punct:"！"},
+      {chunks:["我","也","学","汉语"], punct:"。"},
+      {chunks:["我们","都","在","学校"], punct:"。"},
+      {chunks:["你","是","学生","吗"], punct:"？"}
+    ],
+    // Bài khóa — hội thoại mẫu của bài học
+    dialogues: [
+      {
+        title: "Hội thoại 1: 这位是王教授",
+        location: "Vị này là Giáo sư Vương",
+        lines: [
+          {speaker:"秘书", hanzi:"我先介绍一下儿，这位是王教授。这是马校长。", pinyin:"Wǒ xiān jièshào yíxiàr, zhè wèi shì Wáng jiàoshòu. Zhè shì Mǎ xiàozhǎng.", meaning:"Đầu tiên tôi giới thiệu một chút, đây là giáo sư Vương. Đây là hiệu trưởng Mã."},
+          {speaker:"校长", hanzi:"欢迎您，王教授。", pinyin:"Huānyíng nín, Wáng jiàoshòu.", meaning:"Hoan nghênh thầy, giáo sư Vương."},
+          {speaker:"王教授", hanzi:"谢谢！", pinyin:"Xièxie!", meaning:"Cảm ơn!"}
+        ]
+      },
+      {
+        title: "Hội thoại 2: 我们都是留学生",
+        location: "Chúng tôi đều là du học sinh",
+        lines: [
+          {speaker:"田芳", hanzi:"你是留学生吗？", pinyin:"Nǐ shì liúxuéshēng ma?", meaning:"Bạn là du học sinh à?"},
+          {speaker:"罗兰", hanzi:"是。", pinyin:"Shì.", meaning:"Vâng."},
+          {speaker:"田芳", hanzi:"她也是留学生吗？", pinyin:"Tā yě shì liúxuéshēng ma?", meaning:"Cô ấy cũng là du học sinh à?"},
+          {speaker:"罗兰", hanzi:"她也是留学生，我们都是留学生。", pinyin:"Tā yě shì liúxuéshēng. Wǒmen dōu shì liúxuéshēng.", meaning:"Cô ấy cũng là du học sinh, chúng tôi đều là du học sinh."},
+          {speaker:"田芳", hanzi:"他们也都是留学生吗？", pinyin:"Tāmen yě dōu shì liúxuéshēng ma?", meaning:"Họ cũng là du học sinh phải không?"},
+          {speaker:"罗兰", hanzi:"不，他们俩不是留学生。他们都是中国学生。", pinyin:"Bù, tāmen liǎ bú shì liúxuéshēng. Tāmen dōu shì Zhōngguó xuéshēng.", meaning:"Không. Bọn họ không phải du học sinh. Họ đều là học sinh Trung Quốc."}
+        ]
+      },
+      {
+        title: "Hội thoại 3: 你也是中国人吗？",
+        location: "Bạn cũng là người Trung Quốc đúng không?",
+        lines: [
+          {speaker:"爱德华", hanzi:"他是中国人吗？", pinyin:"Tā shì Zhōngguó rén ma?", meaning:"Cậu ấy là người Trung Quốc à?"},
+          {speaker:"李昌浩", hanzi:"是。", pinyin:"Shì.", meaning:"Vâng."},
+          {speaker:"爱德华", hanzi:"你也是中国人吗？", pinyin:"Nǐ yě shì Zhōngguó rén ma?", meaning:"Bạn cũng là người Trung Quốc à?"},
+          {speaker:"李昌浩", hanzi:"不是，我是韩国人。", pinyin:"Bú shì, wǒ shì Hánguó rén.", meaning:"Không phải, tôi là người Hàn Quốc."},
+          {speaker:"爱德华", hanzi:"对不起。", pinyin:"Duìbuqǐ.", meaning:"Thật xin lỗi."},
+          {speaker:"李昌浩", hanzi:"没什么。", pinyin:"Méishénme.", meaning:"Không có gì."}
+        ]
+      }
+    ]
+  },
+  {
+    id: "bai12",
+    number: 12,
+    shortTitle: "Bài 12",
+    title: "Bài 12 – 你在哪儿学习汉语？",
+    vocabulary: [
+      {hanzi:"语言", pinyin:"yǔyán", meaning:"Ngôn ngữ", example:"你学什么语言？"},
+      {hanzi:"大学", pinyin:"dàxué", meaning:"Trường đại học", example:"她在大学工作。"},
+      {hanzi:"怎么样", pinyin:"zěnmeyàng", meaning:"Như thế nào", example:"汉语怎么样？"},
+      {hanzi:"觉得", pinyin:"juéde", meaning:"Cảm thấy, cho rằng", example:"我觉得很好。"},
+      {hanzi:"语法", pinyin:"yǔfǎ", meaning:"Ngữ pháp", example:"汉语语法容易吗？"},
+      {hanzi:"听", pinyin:"tīng", meaning:"Nghe", example:"我听老师说。"},
+      {hanzi:"和", pinyin:"hé", meaning:"Và", example:"我和他都是学生。"},
+      {hanzi:"说", pinyin:"shuō", meaning:"Nói", example:"你会说汉语吗？"},
+      {hanzi:"比较", pinyin:"bǐjiào", meaning:"Khá, tương đối; so sánh", example:"汉语比较容易。"},
+      {hanzi:"容易", pinyin:"róngyì", meaning:"Dễ", example:"汉语容易吗？"},
+      {hanzi:"读", pinyin:"dú", meaning:"Đọc", example:"我读课文。"},
+      {hanzi:"写", pinyin:"xiě", meaning:"Viết", example:"我写汉字。"},
+      {hanzi:"但是", pinyin:"dànshì", meaning:"Nhưng", example:"我会说，但是不会写。"},
+      {hanzi:"给", pinyin:"gěi", meaning:"Cho", example:"请给我电话。"},
+      {hanzi:"新", pinyin:"xīn", meaning:"Mới", example:"他是新同学。"},
+      {hanzi:"同学", pinyin:"tóngxué", meaning:"Bạn học", example:"他是我的同学。"},
+      {hanzi:"同屋", pinyin:"tóngwū", meaning:"Bạn cùng phòng", example:"她是我的同屋。"},
+      {hanzi:"班", pinyin:"bān", meaning:"Lớp", example:"你在哪个班？"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["你","学","什么","语言"], punct:"？"},
+      {chunks:["汉语","容易","吗"], punct:"？"},
+      {chunks:["我","读","课文"], punct:"。"},
+      {chunks:["我","写","汉字"], punct:"。"},
+      {chunks:["他","是","我的","同学"], punct:"。"},
+      {chunks:["你","在","哪个","班"], punct:"？"}
+    ],
+    // Bài khóa — hội thoại mẫu của bài học
+    dialogues: [
+      {
+        title: "Hội thoại 1: 你在哪儿学习汉语？",
+        location: "Bạn học tiếng Trung ở đâu?",
+        lines: [
+          {speaker:"A", hanzi:"你在哪儿学习汉语？", pinyin:"Nǐ zài nǎr xuéxí Hànyǔ?", meaning:"Bạn học tiếng Trung ở đâu?"},
+          {speaker:"B", hanzi:"在北京语言大学。", pinyin:"Zài Běijīng Yǔyán Dàxué.", meaning:"Ở đại học ngôn ngữ Bắc Kinh."},
+          {speaker:"A", hanzi:"你们的老师怎么样？", pinyin:"Nǐmen de lǎoshī zěnmeyàng?", meaning:"Giáo viên của các bạn như thế nào?"},
+          {speaker:"B", hanzi:"很好！", pinyin:"Hěn hǎo!", meaning:"Rất tốt!"},
+          {speaker:"A", hanzi:"你觉得学习汉语难吗？", pinyin:"Nǐ juéde xuéxí Hànyǔ nán ma?", meaning:"Bạn cảm thấy học tiếng Trung khó không?"},
+          {speaker:"B", hanzi:"我觉得汉语不太难。听和说也比较容易，但是读和写很难。", pinyin:"Wǒ juéde Hànyǔ bú tài nán. Tīng hé shuō yě bǐjiào róngyì, dànshì dú hé xiě hěn nán.", meaning:"Tôi thấy tiếng Trung không khó. Nghe và nói tương đối dễ, nhưng đọc và viết rất khó."}
+        ]
+      },
+      {
+        title: "Hội thoại 2: 你们的老师是谁？",
+        location: "Giáo viên của các bạn là ai?",
+        lines: [
+          {speaker:"A", hanzi:"我给你们介绍一下儿，这位是新同学，是我的同屋。", pinyin:"Wǒ gěi nǐmen jièshào yíxiàr, zhè wèi shì xīn tóngxué, shì wǒ de tóngwū.", meaning:"Tôi giới thiệu với các bạn một chút, đây là bạn mới, là bạn cùng phòng của tôi."},
+          {speaker:"B", hanzi:"你在哪个班学习？", pinyin:"Nǐ zài nǎge bān xuéxí?", meaning:"Bạn học ở lớp nào?"},
+          {speaker:"C", hanzi:"在103班。", pinyin:"Zài 103 bān.", meaning:"Lớp 103."},
+          {speaker:"B", hanzi:"你们的老师是谁？", pinyin:"Nǐmen de lǎoshī shì shéi?", meaning:"Giáo viên của các bạn là ai?"},
+          {speaker:"C", hanzi:"我们的老师是林老师。", pinyin:"Wǒmen de lǎoshī shì Lín lǎoshī.", meaning:"Giáo viên của chúng tôi là giáo viên Lâm."}
+        ]
+      }
+    ]
+  },
+  {
+    id: "bai13",
+    number: 13,
+    shortTitle: "Bài 13",
+    title: "Bài 13 – 这是不是中药",
+    vocabulary: [
+      {hanzi:"没有", pinyin:"méi(yǒu)", meaning:"Không có", example:"我没有词典。"},
+      {hanzi:"箱子", pinyin:"xiāngzi", meaning:"Vali, hòm", example:"这是我的箱子。"},
+      {hanzi:"有", pinyin:"yǒu", meaning:"Có", example:"你有雨伞吗？"},
+      {hanzi:"这儿", pinyin:"zhèr", meaning:"Ở đây", example:"我的箱子在这儿。"},
+      {hanzi:"重", pinyin:"zhòng", meaning:"Nặng", example:"箱子很重。"},
+      {hanzi:"黑", pinyin:"hēi", meaning:"Màu đen", example:"我的箱子是黑的。"},
+      {hanzi:"红", pinyin:"hóng", meaning:"Màu đỏ", example:"这是红雨伞。"},
+      {hanzi:"轻", pinyin:"qīng", meaning:"Nhẹ", example:"雨伞很轻。"},
+      {hanzi:"旧", pinyin:"jiù", meaning:"Cũ", example:"这本词典很旧。"},
+      {hanzi:"药", pinyin:"yào", meaning:"Thuốc", example:"箱子里有药。"},
+      {hanzi:"中药", pinyin:"zhōngyào", meaning:"Thuốc Đông y", example:"这是中药。"},
+      {hanzi:"西药", pinyin:"xīyào", meaning:"Thuốc Tây", example:"这是西药。"},
+      {hanzi:"茶叶", pinyin:"cháyè", meaning:"Lá trà", example:"我有中国茶叶。"},
+      {hanzi:"里", pinyin:"lǐ", meaning:"Trong", example:"箱子里有什么？"},
+      {hanzi:"日用品", pinyin:"rìyòngpǐn", meaning:"Đồ dùng hằng ngày", example:"箱子里有日用品。"},
+      {hanzi:"件", pinyin:"jiàn", meaning:"Cái, chiếc (lượng từ)", example:"一件衣服。"},
+      {hanzi:"衣服", pinyin:"yīfu", meaning:"Quần áo", example:"我有新衣服。"},
+      {hanzi:"把", pinyin:"bǎ", meaning:"Cái, chiếc (lượng từ)", example:"一把雨伞。"},
+      {hanzi:"雨伞", pinyin:"yǔsǎn", meaning:"Ô, dù", example:"我没有雨伞。"},
+      {hanzi:"雨", pinyin:"yǔ", meaning:"Mưa", example:"今天有雨吗？"},
+      {hanzi:"瓶", pinyin:"píng", meaning:"Chai, lọ (lượng từ)", example:"一瓶香水。"},
+      {hanzi:"香水", pinyin:"xiāngshuǐ", meaning:"Nước hoa", example:"她有香水。"},
+      {hanzi:"水", pinyin:"shuǐ", meaning:"Nước", example:"我喝水。"},
+      {hanzi:"本", pinyin:"běn", meaning:"Quyển, cuốn (lượng từ)", example:"一本词典。"},
+      {hanzi:"词典", pinyin:"cídiǎn", meaning:"Từ điển", example:"你有词典吗？"},
+      {hanzi:"张", pinyin:"zhāng", meaning:"Tờ, chiếc (lượng từ)", example:"一张光盘。"},
+      {hanzi:"光盘", pinyin:"guāngpán", meaning:"Đĩa CD/DVD", example:"我有光盘。"},
+      {hanzi:"支", pinyin:"zhī", meaning:"Chiếc, cây (lượng từ)", example:"一支笔。"},
+      {hanzi:"笔", pinyin:"bǐ", meaning:"Bút", example:"这是我的笔。"},
+      {hanzi:"白", pinyin:"bái", meaning:"Trắng", example:"这件衣服是白的。"},
+      {hanzi:"黄", pinyin:"huáng", meaning:"Vàng", example:"他喜欢黄色。"},
+      {hanzi:"蓝", pinyin:"lán", meaning:"Xanh lam", example:"这是蓝雨伞。"},
+      {hanzi:"绿", pinyin:"lǜ", meaning:"Xanh lục", example:"那是绿茶。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["你","有","雨伞","吗"], punct:"？"},
+      {chunks:["箱子","很","重"], punct:"。"},
+      {chunks:["这","是","中药"], punct:"。"},
+      {chunks:["我","有","新","衣服"], punct:"。"},
+      {chunks:["你","有","词典","吗"], punct:"？"},
+      {chunks:["这","是","我的","笔"], punct:"。"}
+    ],
+    // Bài khóa — hội thoại mẫu của bài học
+    dialogues: [
+      {
+        title: "Hội thoại 1: 这个黑箱子很重",
+        location: "Cái vali này rất nặng",
+        lines: [
+          {speaker:"A", hanzi:"你没有箱子吗？", pinyin:"Nǐ méiyǒu xiāngzi ma?", meaning:"Bạn không có vali phải không?"},
+          {speaker:"B", hanzi:"有啊。我的在这儿呢。", pinyin:"Yǒu a. Wǒ de zài zhèr ne.", meaning:"Có chứ. Vali của tôi ở đây nè."},
+          {speaker:"A", hanzi:"我的很重，你的重不重？", pinyin:"Wǒ de hěn zhòng, nǐ de zhòng bù zhòng?", meaning:"Của tôi rất nặng, của bạn có nặng không?"},
+          {speaker:"B", hanzi:"这个黑的很重，那个红的比较轻。", pinyin:"Zhège hēi de hěn zhòng, nàgè hóng de bǐjiào qīng.", meaning:"Cái màu đen này rất nặng, cái màu đỏ kia thì nhẹ hơn."},
+          {speaker:"A", hanzi:"你的箱子很新，我的很旧。", pinyin:"Nǐ de xiāngzi hěn xīn, wǒ de hěn jiù.", meaning:"Vali của bạn rất mới, của tôi thì cũ."},
+          {speaker:"B", hanzi:"那个新的是朋友的。这个旧的是我的。", pinyin:"Nàgè xīn de shì péngyou de. Zhège jiù de shì wǒ de.", meaning:"Cái mới kia là của bạn tôi. Cái cũ này là của tôi."}
+        ]
+      },
+      {
+        title: "Hội thoại 2: 这是不是中药？",
+        location: "Đây có phải thuốc Bắc không?",
+        lines: [
+          {speaker:"A", hanzi:"先生，这些黑的是什么东西？", pinyin:"Xiānsheng, zhèxiē hēi de shì shénme dōngxi?", meaning:"Thưa ngài, mấy cái màu đen này là gì vậy?"},
+          {speaker:"B", hanzi:"这是一些药。", pinyin:"Zhè shì yìxiē yào.", meaning:"Đây là một ít thuốc."},
+          {speaker:"A", hanzi:"什么药？", pinyin:"Shénme yào?", meaning:"Thuốc gì?"},
+          {speaker:"B", hanzi:"中药。", pinyin:"Zhōngyào.", meaning:"Thuốc đông y."},
+          {speaker:"A", hanzi:"这是不是药？", pinyin:"Zhè shì bú shì yào?", meaning:"Đây có phải là thuốc không?"},
+          {speaker:"B", hanzi:"这不是药，这是茶叶。", pinyin:"Zhè bú shì yào, zhè shì cháyè.", meaning:"Đây không phải là thuốc, đây là lá chè."},
+          {speaker:"A", hanzi:"那个箱子里是什么？", pinyin:"Nàgè xiāngzi lǐ shì shénme?", meaning:"Trong vali kia là gì?"},
+          {speaker:"B", hanzi:"都是日用品。有两件衣服，一把雨伞和一瓶香水，还有一本书，一本词典，两张光盘和三支笔。", pinyin:"Dōu shì rìyòngpǐn. Yǒu liǎng jiàn yīfu, yì bǎ yǔsǎn hé yì píng xiāngshuǐ, hái yǒu yì běn shū, yì běn cídiǎn, liǎng zhāng guāngpán hé sān zhī bǐ.", meaning:"Đều là đồ dùng hằng ngày. Có hai bộ quần áo, một cái dù và một chai nước hoa, còn có một quyển sách, một quyển từ điển, hai đĩa CD và 3 cây bút."}
+        ]
+      }
+    ]
+  },
+  {
+    id: "bai14",
+    number: 14,
+    shortTitle: "Bài 14",
+    title: "Bài 14 – 你的车是新还是旧的",
+    vocabulary: [
+      {hanzi:"经理", pinyin:"jīnglǐ", meaning:"Giám đốc", example:"他是经理。"},
+      {hanzi:"好久", pinyin:"hǎojiǔ", meaning:"Đã lâu, rất lâu", example:"好久不见！"},
+      {hanzi:"马马虎虎", pinyin:"mǎmǎhūhū", meaning:"Tạm được, bình thường", example:"最近怎么样？马马虎虎。"},
+      {hanzi:"最近", pinyin:"zuìjìn", meaning:"Gần đây", example:"你最近怎么样？"},
+      {hanzi:"刚", pinyin:"gāng", meaning:"Vừa mới", example:"我刚回家。"},
+      {hanzi:"开学", pinyin:"kāixué", meaning:"Khai giảng, vào học", example:"学校刚开学。"},
+      {hanzi:"有一点儿", pinyin:"yǒu yīdiǎnr", meaning:"Hơi, một chút", example:"我有一点儿忙。"},
+      {hanzi:"还是", pinyin:"háishì", meaning:"Hay là", example:"你喝茶还是咖啡？"},
+      {hanzi:"咖啡", pinyin:"kāfēi", meaning:"Cà phê", example:"我不喝咖啡。"},
+      {hanzi:"杯", pinyin:"bēi", meaning:"Cốc, ly (lượng từ)", example:"一杯茶。"},
+      {hanzi:"车", pinyin:"chē", meaning:"Xe", example:"这是谁的车？"},
+      {hanzi:"自行车", pinyin:"zìxíngchē", meaning:"Xe đạp", example:"我有一辆自行车。"},
+      {hanzi:"汽车", pinyin:"qìchē", meaning:"Ô tô", example:"他有汽车。"},
+      {hanzi:"摩托车", pinyin:"mótuōchē", meaning:"Xe máy", example:"我没有摩托车。"},
+      {hanzi:"出租车", pinyin:"chūzūchē", meaning:"Xe taxi", example:"我们坐出租车。"},
+      {hanzi:"公共汽车", pinyin:"gōnggòng qìchē", meaning:"Xe buýt", example:"我坐公共汽车上班。"},
+      {hanzi:"火车", pinyin:"huǒchē", meaning:"Tàu hỏa", example:"我们坐火车去北京。"},
+      {hanzi:"飞机", pinyin:"fēijī", meaning:"Máy bay", example:"他坐飞机回国。"},
+      {hanzi:"颜色", pinyin:"yánsè", meaning:"Màu sắc", example:"这辆车是什么颜色？"},
+      {hanzi:"蓝", pinyin:"lán", meaning:"Màu xanh lam", example:"这辆车是蓝色的。"},
+      {hanzi:"辆", pinyin:"liàng", meaning:"Chiếc (lượng từ dùng cho xe)", example:"一辆汽车。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["他","是","经理"], punct:"。"},
+      {chunks:["我","刚","回家"], punct:"。"},
+      {chunks:["你","喝","茶","还是","咖啡"], punct:"？"},
+      {chunks:["这","是","谁的","车"], punct:"？"},
+      {chunks:["他","有","汽车"], punct:"。"},
+      {chunks:["一杯","茶"], punct:"。"}
+    ],
+    // Bài khóa — hội thoại mẫu của bài học
+    dialogues: [
+      {
+        title: "Hội thoại 1: 您身体好吗？",
+        location: "Thầy có khỏe không?",
+        lines: [
+          {speaker:"关经理", hanzi:"王老师，好久不见了。", pinyin:"Wáng lǎoshī, hǎojiǔ bú jiàn le.", meaning:"Thầy Vương, lâu lắm không gặp thầy rồi."},
+          {speaker:"王老师", hanzi:"啊！关经理，欢迎，欢迎！", pinyin:"À! Guān jīnglǐ, huānyíng, huānyíng!", meaning:"A! Giám đốc Quan, xin chào đón anh!"},
+          {speaker:"关经理", hanzi:"您身体好吗？", pinyin:"Nín shēntǐ hǎo ma?", meaning:"Thầy có khỏe không ạ?"},
+          {speaker:"王老师", hanzi:"很好！您身体怎么样？", pinyin:"Hěn hǎo! Nín shēntǐ zěnmeyàng?", meaning:"Tôi rất khỏe! Sức khỏe anh thế nào?"},
+          {speaker:"关经理", hanzi:"马马虎虎。", pinyin:"Mǎmǎhūhū.", meaning:"Cũng tàm tạm thầy ạ."},
+          {speaker:"王老师", hanzi:"最近工作忙吗？", pinyin:"Zuìjìn gōngzuò máng bù máng?", meaning:"Gần đây anh có bận không?"},
+          {speaker:"关经理", hanzi:"不太忙，您呢？", pinyin:"Bú tài máng, nín ne?", meaning:"Tôi cũng không bận lắm, Thầy có bận không ạ?"},
+          {speaker:"王老师", hanzi:"刚开学，有点忙，喝点什么？茶还是咖啡？", pinyin:"Gāng kāixué, yǒudiǎnr máng. Hē diǎnr shénme? Chá háishì kāfēi?", meaning:"Mới vào năm học (khai giảng) nên cũng hơi bận, anh uống thứ gì? Trà hay cà phê?"},
+          {speaker:"关经理", hanzi:"喝杯茶吧！", pinyin:"Hē bēi chá ba!", meaning:"Thầy cho tôi cốc trà!"}
+        ]
+      },
+      {
+        title: "Hội thoại 2: 你的自行车是新的还是旧的？",
+        location: "Xe đạp của cậu là xe mới hay xe cũ",
+        lines: [
+          {speaker:"田芳", hanzi:"我的车呢？", pinyin:"Wǒ de chē ne?", meaning:"Xe đạp của mình đâu nhỉ?"},
+          {speaker:"张东", hanzi:"你的车是什么颜色的？", pinyin:"Nǐ de chē shì shénme yánsè de?", meaning:"Xe đạp của cậu màu gì?"},
+          {speaker:"田芳", hanzi:"蓝的。", pinyin:"Lán de.", meaning:"Màu xanh lam."},
+          {speaker:"张东", hanzi:"是新的还是旧的？", pinyin:"Shì xīn de háishì jiù de?", meaning:"Là xe mới hay xe cũ?"},
+          {speaker:"田芳", hanzi:"新的。", pinyin:"Xīn de.", meaning:"Xe mới."},
+          {speaker:"张东", hanzi:"那辆蓝的是不是你的？", pinyin:"Nà liàng lán de shì bú shì nǐ de?", meaning:"Chiếc xe màu lam kia có phải là xe của cậu không?"},
+          {speaker:"田芳", hanzi:"哪辆？", pinyin:"Nǎ liàng?", meaning:"Chiếc nào cơ?"},
+          {speaker:"张东", hanzi:"那辆。", pinyin:"Nà liàng.", meaning:"Chiếc kia kìa."},
+          {speaker:"田芳", hanzi:"不是……啊，我的车在那儿呢！", pinyin:"Bú shì… À, wǒ de chē zài nàr ne!", meaning:"Không phải,... à, xe của mình ở đằng kia!"}
+        ]
+      }
+    ]
+  },
+  {
+    id: "bai15",
+    number: 15,
+    shortTitle: "Bài 15",
+    title: "Bài 15 – 你们的公司有多少职员",
+    vocabulary: [
+      {hanzi:"全", pinyin:"quán", meaning:"Toàn bộ, tất cả", example:"我全知道。"},
+      {hanzi:"照片", pinyin:"zhàopiàn", meaning:"Ảnh", example:"这是我的照片。"},
+      {hanzi:"看", pinyin:"kàn", meaning:"Nhìn, xem", example:"请看照片。"},
+      {hanzi:"姐姐", pinyin:"jiějie", meaning:"Chị gái", example:"她是我姐姐。"},
+      {hanzi:"只", pinyin:"zhǐ", meaning:"Chỉ", example:"我只有一本词典。"},
+      {hanzi:"做", pinyin:"zuò", meaning:"Làm", example:"你做什么工作？"},
+      {hanzi:"大夫", pinyin:"dàifu", meaning:"Bác sĩ", example:"我姐姐是大夫。"},
+      {hanzi:"医院", pinyin:"yīyuàn", meaning:"Bệnh viện", example:"她在医院工作。"},
+      {hanzi:"公司", pinyin:"gōngsī", meaning:"Công ty", example:"他在公司工作。"},
+      {hanzi:"商店", pinyin:"shāngdiàn", meaning:"Cửa hàng", example:"商店在哪儿？"},
+      {hanzi:"律师", pinyin:"lǜshī", meaning:"Luật sư", example:"他不是律师。"},
+      {hanzi:"外贸", pinyin:"wàimào", meaning:"Ngoại thương", example:"她做外贸工作。"},
+      {hanzi:"小", pinyin:"xiǎo", meaning:"Nhỏ", example:"这家公司很小。"},
+      {hanzi:"大概", pinyin:"dàgài", meaning:"Khoảng, đại khái", example:"大概十点。"},
+      {hanzi:"多", pinyin:"duō", meaning:"Hơn, lẻ (đứng sau số)", example:"十点多。"},
+      {hanzi:"外国", pinyin:"wàiguó", meaning:"Nước ngoài", example:"他是外国留学生。"},
+      {hanzi:"老师", pinyin:"lǎoshī", meaning:"Giáo viên", example:"她是老师。"},
+      {hanzi:"学生", pinyin:"xuéshēng", meaning:"Học sinh, sinh viên", example:"他是学生。"},
+      {hanzi:"护士", pinyin:"hùshi", meaning:"Y tá", example:"她是护士。"},
+      {hanzi:"秘书", pinyin:"mìshū", meaning:"Thư ký", example:"她是秘书。"},
+      {hanzi:"职员", pinyin:"zhíyuán", meaning:"Nhân viên", example:"他是职员。"},
+      {hanzi:"教授", pinyin:"jiàoshòu", meaning:"Giáo sư", example:"他是教授。"},
+      {hanzi:"经理", pinyin:"jīnglǐ", meaning:"Giám đốc", example:"他是经理。"}
+    ],
+    // Bài tập sắp xếp câu (được biên soạn thủ công từ ví dụ trong bài)
+    sentenceExercises: [
+      {chunks:["这","是","我的","照片"], punct:"。"},
+      {chunks:["商店","在","哪儿"], punct:"？"},
+      {chunks:["他","在","公司","工作"], punct:"。"},
+      {chunks:["她","是","护士"], punct:"。"},
+      {chunks:["你","做","什么","工作"], punct:"？"},
+      {chunks:["这家","公司","很","小"], punct:"。"}
+    ],
+    // Bài khóa — hội thoại mẫu của bài học
+    dialogues: [
+      {
+        title: "Hội thoại 1: 你家有几口人？",
+        location: "Nhà bạn có mấy người?",
+        lines: [
+          {speaker:"麦克", hanzi:"你家有几口人？", pinyin:"Nǐ jiā yǒu jǐ kǒu rén?", meaning:"Gia đình bạn có bao nhiêu người?"},
+          {speaker:"玛丽", hanzi:"我家有五口人，爸爸，妈妈，哥哥，姐姐和我。", pinyin:"Wǒ jiā yǒu wǔ kǒu rén, bàba, māma, gēge, jiějie hé wǒ.", meaning:"Gia đình tôi có năm người, bố, mẹ, anh, chị và tôi."},
+          {speaker:"麦克", hanzi:"你有没有全家的照片？", pinyin:"Nǐ yǒu méiyǒu quánjiā de zhàopiàn?", meaning:"Bạn có bức ảnh nào của cả gia đình không?"},
+          {speaker:"玛丽", hanzi:"有一张。你看，这是我们全家的照片。你有哥哥，姐姐吗？", pinyin:"Yǒu yì zhāng. Nǐ kàn, zhè shì wǒmen quánjiā de zhàopiàn. Nǐ yǒu gēge, jiějie ma?", meaning:"Có một bức. Bạn xem, đây là một bức ảnh của cả gia đình chúng tôi. Bạn có anh chị không?"},
+          {speaker:"麦克", hanzi:"我没有哥哥，也没有姐姐，只有两个弟弟。", pinyin:"Wǒ méiyǒu gēge, yě méiyǒu jiějie, zhǐ yǒu liǎng ge dìdi.", meaning:"Tôi không có anh chị, chỉ có hai em trai."},
+          {speaker:"玛丽", hanzi:"你爸爸，妈妈做什么工作？", pinyin:"Nǐ bàba, māma zuò shénme gōngzuò?", meaning:"Bố mẹ bạn làm nghề gì?"},
+          {speaker:"麦克", hanzi:"我妈妈是大夫，在医院工作，爸爸是一家公司的经理。", pinyin:"Wǒ māma shì dàifu, zài yīyuàn gōngzuò, bàba shì yì jiā gōngsī de jīnglǐ.", meaning:"Mẹ tôi là bác sĩ và làm việc trong bệnh viện, còn bố tôi là giám đốc của một công ty."},
+          {speaker:"玛丽", hanzi:"我妈妈在商店工作，爸爸是律师。", pinyin:"Wǒ māma zài shāngdiàn gōngzuò, bàba shì lǜshī.", meaning:"Mẹ tôi làm việc tại một cửa hàng và bố tôi là luật sư."}
+        ]
+      },
+      {
+        title: "Hội thoại 2: 你们公司有多少职员？",
+        location: "Công ty các bạn có bao nhiêu nhân viên?",
+        lines: [
+          {speaker:"王老师", hanzi:"你们是一家什么公司？", pinyin:"Nǐmen shì yì jiā shénme gōngsī?", meaning:"Công ty các anh là công ty gì vậy?"},
+          {speaker:"关经理", hanzi:"是一家外贸公司。", pinyin:"Shì yì jiā wàimào gōngsī.", meaning:"Là một công ty thương mại nước ngoài."},
+          {speaker:"王老师", hanzi:"是一家大公司吗？", pinyin:"Shì yì jiā dà gōngsī ma?", meaning:"Đó có phải là một công ty lớn không?"},
+          {speaker:"关经理", hanzi:"不大，是一家比较小的公司。", pinyin:"Bú dà, shì yì jiā bǐjiào xiǎo de gōngsī.", meaning:"Không lớn, đó là một công ty tương đối nhỏ."},
+          {speaker:"王老师", hanzi:"有多少职员？", pinyin:"Yǒu duōshao zhíyuán?", meaning:"Có bao nhiêu nhân viên?"},
+          {speaker:"关经理", hanzi:"大概有一百多个职员。", pinyin:"Dàgài yǒu yìbǎi duō ge zhíyuán.", meaning:"Có khoảng một trăm nhân viên."},
+          {speaker:"王老师", hanzi:"都是中国职员吗？", pinyin:"Dōu shì Zhōngguó zhíyuán ma?", meaning:"Họ đều là nhân viên người Trung Quốc à?"},
+          {speaker:"关经理", hanzi:"不都是中国职员，也有外国职员。", pinyin:"Bù dōu shì Zhōngguó zhíyuán, yě yǒu wàiguó zhíyuán.", meaning:"Không phải tất cả đều là nhân viên người Trung Quốc, cũng có nhân viên nước ngoài."}
+        ]
+      }
+    ]
+  }
+  // 👉 Thêm bài học tiếp theo tại đây, ví dụ:
+  // {
+  //   id: "bai16",
+  //   number: 16,
+  //   shortTitle: "Bài 16",
+  //   title: "Bài 16 – ...",
+  //   vocabulary: [ {hanzi:"...", pinyin:"...", meaning:"...", example:"..."} ],
+  //   sentenceExercises: [ {chunks:["..."], punct:"。"} ]
+  // }
+];
+function currentLesson(){
+  return lessons.find(l=>l.id===state.currentLessonId) || lessons[0];
+}
+
+/* ================================================================
+   2. STATE — lưu trữ bằng localStorage
+   ================================================================ */
+const STORAGE_KEY = "hanyu_lesson1_state_v1";
+const TEACHER_EMAIL = "hungsilver@gmail.com";
+function defaultProgress(){
+  return {learned:[], highScore:0, sessionCount:0, totalTimeSeconds:0, testHistory:[]};
+}
+function loadState(){
+  let raw = null;
+  try{
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if(stored) raw = JSON.parse(stored);
+  }catch(e){}
+  if(!raw){
+    return {theme:"light", lastView:"home", studentName:"", currentLessonId:lessons[0].id, progress:{}, soundOn:true};
+  }
+  // Di chuyển dữ liệu cũ (phiên bản chỉ có 1 bài, tiến độ nằm ở cấp cao nhất)
+  if(!raw.progress){
+    raw.progress = {};
+    raw.progress[lessons[0].id] = {
+      learned: raw.learned || [],
+      highScore: raw.highScore || 0,
+      sessionCount: raw.sessionCount || 0,
+      totalTimeSeconds: raw.totalTimeSeconds || 0,
+      testHistory: raw.testHistory || []
+    };
+  }
+  if(!raw.currentLessonId || !lessons.some(l=>l.id===raw.currentLessonId)) raw.currentLessonId = lessons[0].id;
+  if(typeof raw.studentName !== "string") raw.studentName = "";
+  if(typeof raw.soundOn !== "boolean") raw.soundOn = true;
+  return raw;
+}
+let state = loadState();
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function getProgress(lessonId){
+  const id = lessonId || state.currentLessonId;
+  if(!state.progress[id]) state.progress[id] = defaultProgress();
+  return state.progress[id];
+}
+
+function isLearned(hanzi){ return getProgress().learned.includes(hanzi); }
+function toggleLearned(hanzi){
+  const prog = getProgress();
+  if(isLearned(hanzi)){
+    prog.learned = prog.learned.filter(h=>h!==hanzi);
+  }else{
+    prog.learned.push(hanzi);
+    showToast("Đã đánh dấu ghi nhớ: "+hanzi, "success");
+  }
+  saveState();
+}
+
+/* ---- Tên học sinh ---- */
+function openNameModal(firstTime){
+  showModal(`
+    <div style="width:90px; margin:0 auto 10px;">${Illus.panda('wave',90)}</div>
+    <h3>${firstTime? 'Chào bạn mới! Bạn tên là gì?' : 'Đổi tên hiển thị'}</h3>
+    <p>${firstTime? 'Nhập tên để thầy Hưng và web ghi nhớ tiến độ học của bạn nhé.' : 'Tên mới sẽ được dùng cho lần kiểm tra tiếp theo.'}</p>
+    <input type="text" id="student-name-input" class="modal-input" placeholder="Ví dụ: Nguyễn Văn A" value="${state.studentName || ''}" maxlength="40">
+    <div class="modal-actions">
+      ${firstTime? '' : '<button class="btn btn-ghost" onclick="closeModal()">Hủy</button>'}
+      <button class="btn btn-solid" onclick="saveStudentName()">Lưu tên</button>
+    </div>
+  `);
+  setTimeout(()=>{
+    const input = document.getElementById("student-name-input");
+    if(input){
+      input.focus();
+      input.addEventListener("keydown", e=>{ if(e.key==="Enter") saveStudentName(); });
+    }
+  }, 50);
+}
+function saveStudentName(){
+  const input = document.getElementById("student-name-input");
+  const val = input ? input.value.trim() : "";
+  if(!val){ showToast("Vui lòng nhập tên của bạn","error"); return; }
+  state.studentName = val;
+  saveState();
+  closeModal();
+  updateHeaderGreeting();
+  if(currentView==="home") renderHome();
+  if(currentView==="stats") renderStats();
+  showToast("Xin chào, "+val+"! 👋","success");
+}
+function updateHeaderGreeting(){
+  const tag = document.getElementById("lesson-title-tag");
+  if(tag) tag.textContent = state.studentName ? currentLesson().shortTitle+" · Xin chào, "+state.studentName+"!" : currentLesson().shortTitle;
+}
+
+/* ---- Gửi kết quả cho giáo viên ---- */
+function buildResultText(correct, total, pct, elapsed){
+  const name = state.studentName || "Học sinh";
+  const date = new Date().toLocaleString("vi-VN");
+  return "Kết quả bài kiểm tra tiếng Trung - "+currentLesson().shortTitle+"\n"
+    + "Học sinh: " + name + "\n"
+    + "Điểm số: " + pct + "% (" + correct + "/" + total + " câu đúng)\n"
+    + "Thời gian làm bài: " + fmtTime(elapsed) + "\n"
+    + "Thời điểm nộp bài: " + date;
+}
+function copyResultToClipboard(correct, total, pct, elapsed){
+  const text = buildResultText(correct, total, pct, elapsed);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>{
+      showToast("Đã sao chép kết quả — dán vào Zalo/Messenger để gửi cô!","success");
+    }).catch(()=>{
+      showToast("Không thể sao chép tự động, vui lòng thử lại","error");
+    });
+  }else{
+    showToast("Trình duyệt không hỗ trợ sao chép tự động","error");
+  }
+}
+function emailResultToTeacher(correct, total, pct, elapsed){
+  const name = state.studentName || "Học sinh";
+  const subject = "Kết quả bài kiểm tra tiếng Trung - " + name;
+  const body = buildResultText(correct, total, pct, elapsed);
+  const link = "mailto:" + TEACHER_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  window.location.href = link;
+}
+
+/* ================================================================
+   3. TIỆN ÍCH CHUNG
+   ================================================================ */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function speak(text){
+  if(!('speechSynthesis' in window)){ showToast("Trình duyệt không hỗ trợ phát âm","error"); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN";
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+
+/* ---- Hiệu ứng âm thanh khi làm bài (Web Audio API, không cần file ngoài) ---- */
+let audioCtx = null;
+function getAudioCtx(){
+  if(!audioCtx){
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return null;
+    audioCtx = new Ctx();
+  }
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function playTone(freq, startTime, duration, type, peakVolume){
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.value = freq;
+  const t0 = ctx.currentTime + startTime;
+  gain.gain.setValueAtTime(0, t0);
+  gain.gain.linearRampToValueAtTime(peakVolume, t0 + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + duration + 0.02);
+}
+function playCorrectSound(){
+  if(!state.soundOn) return;
+  playTone(880, 0, 0.16, "sine", 0.18);
+  playTone(1318.5, 0.09, 0.22, "sine", 0.18);
+}
+function playWrongSound(){
+  if(!state.soundOn) return;
+  playTone(220, 0, 0.22, "sine", 0.14);
+  playTone(174.6, 0.08, 0.24, "sine", 0.12);
+}
+function toggleSound(){
+  state.soundOn = !state.soundOn;
+  saveState();
+  const btn = document.getElementById("sound-toggle");
+  if(btn) btn.textContent = state.soundOn ? "🔊" : "🔇";
+  if(state.soundOn) playCorrectSound();
+  showToast(state.soundOn ? "Đã bật âm thanh" : "Đã tắt âm thanh", "success");
+}
+
+function showToast(msg, type){
+  const el = document.createElement("div");
+  el.className = "toast"+(type?" "+type:"");
+  el.textContent = msg;
+  document.getElementById("toast-container").appendChild(el);
+  setTimeout(()=>el.remove(), 2500);
+}
+function showModal(html){
+  document.getElementById("modal-box").innerHTML = html;
+  document.getElementById("modal-overlay").classList.add("show");
+}
+function closeModal(){ document.getElementById("modal-overlay").classList.remove("show"); }
+document.getElementById("modal-overlay").addEventListener("click", e=>{
+  if(e.target.id==="modal-overlay") closeModal();
+});
+function fmtTime(totalSeconds){
+  const h = Math.floor(totalSeconds/3600);
+  const m = Math.floor((totalSeconds%3600)/60);
+  const s = Math.floor(totalSeconds%60);
+  if(h>0) return h+"g "+m+"p";
+  if(m>0) return m+"p "+s+"s";
+  return s+"s";
+}
+
+/* ================================================================
+   3B. MINH HỌA (SVG gấu trúc & bộ icon màu, phong cách Duolingo)
+   Toàn bộ là vector tự vẽ, không dùng ảnh/icon có bản quyền.
+   ================================================================ */
+const Illus = {
+  // Gấu trúc dễ thương — mascot chính của website
+  panda(pose="wave", size=150){
+    const ears = `<circle cx="55" cy="46" r="23" fill="#2b2320"/><circle cx="145" cy="46" r="23" fill="#2b2320"/>`;
+    const head = `<circle cx="100" cy="98" r="60" fill="#FFFFFF" stroke="#2b2320" stroke-width="3"/>`;
+    const patches = `<ellipse cx="71" cy="100" rx="23" ry="27" fill="#2b2320"/><ellipse cx="129" cy="100" rx="23" ry="27" fill="#2b2320"/>`;
+    const eyes = `<circle cx="71" cy="103" r="9" fill="#fff"/><circle cx="129" cy="103" r="9" fill="#fff"/><circle cx="74" cy="105" r="4.5" fill="#2b2320"/><circle cx="126" cy="105" r="4.5" fill="#2b2320"/>`;
+    const cheeks = `<circle cx="56" cy="126" r="9" fill="#FFB4A8" opacity="0.65"/><circle cx="144" cy="126" r="9" fill="#FFB4A8" opacity="0.65"/>`;
+    const nose = `<ellipse cx="100" cy="120" rx="9" ry="6" fill="#2b2320"/>`;
+    const mouthSmile = `<path d="M84 133 Q100 146 116 133" stroke="#2b2320" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    const scarf = `<path d="M58 150 Q100 172 142 150 L136 168 Q100 184 64 168 Z" fill="var(--red-deep)"/><path d="M58 150 Q100 172 142 150" fill="none" stroke="var(--gold)" stroke-width="4"/>`;
+    let extras = "";
+    if(pose==="wave"){
+      extras = `<circle cx="168" cy="88" r="17" fill="#fff" stroke="#2b2320" stroke-width="3"/>
+        <path d="M148 158 Q172 118 168 88" stroke="#fff" stroke-width="24" stroke-linecap="round"/>
+        <path d="M148 158 Q172 118 168 88" fill="none" stroke="#2b2320" stroke-width="3"/>`;
+    } else if(pose==="book"){
+      extras = `<rect x="72" y="150" width="56" height="38" rx="5" fill="var(--red-deep)" stroke="#2b2320" stroke-width="2"/>
+        <rect x="78" y="155" width="44" height="28" rx="2" fill="#fff"/>
+        <text x="100" y="176" font-size="17" text-anchor="middle" fill="var(--red-deep)" font-weight="700" font-family="inherit">汉</text>`;
+    } else if(pose==="star"){
+      extras = `<polygon points="100,14 109,36 133,36 113,50 121,73 100,59 79,73 87,50 67,36 91,36" fill="var(--gold)" stroke="#2b2320" stroke-width="2"/>
+        <circle cx="36" cy="60" r="4" fill="var(--gold)"/><circle cx="168" cy="58" r="5" fill="var(--gold)"/><circle cx="26" cy="110" r="3" fill="var(--red-light)"/>
+        <circle cx="176" cy="112" r="16" fill="#fff" stroke="#2b2320" stroke-width="3"/>
+        <path d="M150 160 Q178 128 176 112" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+        <path d="M150 160 Q178 128 176 112" fill="none" stroke="#2b2320" stroke-width="3"/>`;
+    } else if(pose==="oops"){
+      extras = `<path d="M148 66 Q157 80 148 92 Q139 80 148 66Z" fill="#90CAF9" stroke="#2b2320" stroke-width="1.5"/>
+        <circle cx="34" cy="150" r="15" fill="#fff" stroke="#2b2320" stroke-width="3"/>
+        <path d="M60 150 Q40 130 34 150" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
+        <path d="M60 150 Q40 130 34 150" fill="none" stroke="#2b2320" stroke-width="3"/>`;
+    } else if(pose==="write"){
+      extras = `<g transform="rotate(18 150 160)">
+          <rect x="140" y="130" width="12" height="46" rx="4" fill="var(--gold)"/>
+          <polygon points="134,176 158,176 146,192" fill="#F2C078"/>
+        </g>
+        <circle cx="150" cy="128" r="15" fill="#fff" stroke="#2b2320" stroke-width="3"/>
+        <path d="M138 160 Q150 140 150 128" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
+        <path d="M138 160 Q150 140 150 128" fill="none" stroke="#2b2320" stroke-width="3"/>
+        <rect x="58" y="164" width="46" height="30" rx="3" fill="#fff" stroke="#2b2320" stroke-width="2" transform="rotate(-6 81 179)"/>`;
+    }
+    const mouth = pose==="oops" ? `<path d="M88 135 Q100 130 112 135" stroke="#2b2320" stroke-width="3" fill="none" stroke-linecap="round"/>` : mouthSmile;
+    return `<svg class="illus" viewBox="0 0 200 200" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+      ${ears}${head}${patches}${eyes}${cheeks}${nose}${mouth}${scarf}${extras}
+    </svg>`;
+  },
+  // Icon huy hiệu tròn nhiều màu cho các mục chức năng (kiểu Duolingo)
+  badge(type, bg, size=56){
+    const icons = {
+      book:`<path d="M32 22c-6-5-16-7-22-5v34c6-2 16 0 22 5V22z" fill="#fff"/><path d="M32 22c6-5 16-7 22-5v34c-6-2-16 0-22 5V22z" fill="#FFF3D6"/><line x1="32" y1="22" x2="32" y2="56" stroke="#fff" stroke-width="0" /><path d="M32 22v34" stroke="#B45309" stroke-width="2"/>`,
+      cards:`<rect x="16" y="24" width="26" height="32" rx="5" fill="#FFF3D6" transform="rotate(-10 29 40)"/><rect x="24" y="20" width="26" height="32" rx="5" fill="#fff"/><circle cx="37" cy="36" r="5" fill="#EF5350"/>`,
+      pencil:`<g transform="rotate(45 32 32)"><rect x="16" y="27" width="30" height="10" rx="2" fill="#fff"/><rect x="46" y="27" width="7" height="10" fill="#FFF3D6"/><polygon points="8,27 16,27 16,37 8,37 4,32" fill="#F2C078"/></g>`,
+      puzzle:`<path d="M22 22h9a4 4 0 108 0h9v9a4 4 0 100 8v9h-9a4 4 0 10-8 0h-9v-9a4 4 0 100-8z" fill="#fff"/>`,
+      quiz:`<circle cx="32" cy="24" r="0"/><text x="32" y="41" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">?</text>`,
+      trophy:`<path d="M20 16h24v11a12 12 0 01-24 0V16z" fill="#fff"/><rect x="27" y="39" width="10" height="9" fill="#fff"/><rect x="21" y="48" width="22" height="5" rx="2" fill="#fff"/><path d="M20 19h-6v4a7 7 0 006 7" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M44 19h6v4a7 7 0 01-6 7" fill="none" stroke="#fff" stroke-width="2.5"/>`,
+      chart:`<rect x="16" y="34" width="9" height="18" rx="2" fill="#fff"/><rect x="28" y="24" width="9" height="28" rx="2" fill="#FFF3D6"/><rect x="40" y="14" width="9" height="38" rx="2" fill="#fff"/>`,
+      shuffle:`<path d="M14 22h10l7 10 7-10h12" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 44h10l7-10 7 10h12" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><polygon points="45,17 53,22 45,27" fill="#fff"/><polygon points="45,39 53,44 45,49" fill="#fff"/>`,
+      check:`<line x1="16" y1="20" x2="42" y2="20" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><line x1="16" y1="30" x2="34" y2="30" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><line x1="16" y1="40" x2="38" y2="40" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="47" cy="34" r="9" fill="#FFF3D6"/><path d="M43 34l3 3 6-6" stroke="#B45309" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+      home:`<path d="M14 30l18-14 18 14v20a3 3 0 01-3 3H17a3 3 0 01-3-3V30z" fill="#fff"/><rect x="27" y="38" width="10" height="15" fill="#FFF3D6"/>`,
+      chat:`<path d="M14 18h30a4 4 0 014 4v14a4 4 0 01-4 4H30l-9 8v-8h-7a4 4 0 01-4-4V22a4 4 0 014-4z" fill="#fff"/><circle cx="24" cy="29" r="2.6" fill="#EF5350"/><circle cx="33" cy="29" r="2.6" fill="#EF5350"/><circle cx="42" cy="29" r="2.6" fill="#EF5350"/>`
+    };
+    return `<svg class="illus" viewBox="0 0 64 64" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="32" cy="32" r="30" fill="${bg}"/>${icons[type]||""}
+    </svg>`;
+  },
+  // Ngôi sao lấp lánh nhỏ dùng cho phản hồi đúng
+  starBurst(size=38){
+    return `<svg class="illus" viewBox="0 0 40 40" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="18" fill="#E8F5E9"/>
+      <polygon points="20,7 23,16 33,16 25,22 28,32 20,26 12,32 15,22 7,16 17,16" fill="#2E7D32"/>
+    </svg>`;
+  },
+  // Mặt buồn nhỏ dùng cho phản hồi sai
+  sadFace(size=38){
+    return `<svg class="illus" viewBox="0 0 40 40" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="18" fill="#FDECEA"/>
+      <circle cx="14" cy="17" r="2.4" fill="#C62828"/><circle cx="26" cy="17" r="2.4" fill="#C62828"/>
+      <path d="M13 27q7-6 14 0" stroke="#C62828" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+};
+
+/* ================================================================
+   4. ROUTER
+   ================================================================ */
+const TABS = [
+  {id:"home", label:"🏠 Trang chủ"},
+  {id:"vocab", label:"📖 Từ vựng"},
+  {id:"dialogue", label:"💬 Bài khóa"},
+  {id:"flashcard", label:"🗂️ Flashcard"},
+  {id:"writing", label:"✍️ Luyện viết"},
+  {id:"matching", label:"🔗 Ghép đôi"},
+  {id:"fillblank", label:"📝 Điền từ"},
+  {id:"sentence", label:"🔀 Sắp xếp câu"},
+  {id:"quiz", label:"❓ Trắc nghiệm"},
+  {id:"test", label:"🏆 Kiểm tra cuối bài"},
+  {id:"stats", label:"📊 Thống kê"}
+];
+let currentView = state.lastView || "home";
+
+/* ---- Thanh bên trái: chọn bài học ---- */
+function renderSidebar(){
+  const list = document.getElementById("lesson-list");
+  if(!list) return;
+  list.innerHTML = lessons.map(l=>{
+    const prog = state.progress[l.id] || defaultProgress();
+    const pct = l.vocabulary.length ? Math.round((prog.learned.length / l.vocabulary.length)*100) : 0;
+    const nameParts = l.title.split("–");
+    const displayName = nameParts.length>1 ? nameParts[1].trim() : l.title;
+    return `<button class="lesson-btn ${l.id===state.currentLessonId?'active':''}" onclick="selectLesson('${l.id}')">
+      <span class="lb-badge">${l.number}</span>
+      <span class="lb-text hanzi-font"><b>${displayName}</b><span>${pct}% hoàn thành</span></span>
+    </button>`;
+  }).join("") + `<div class="lesson-add-hint">✨ thầy Hưng sẽ thêm bài học mới tại đây sớm nhé!</div>`;
+}
+function selectLesson(id){
+  closeSidebarMobile();
+  if(id===state.currentLessonId) return;
+  state.currentLessonId = id;
+  saveState();
+  resetLessonState();
+  renderSidebar();
+  updateHeaderGreeting();
+  navigate("home");
+  showToast("Đã chuyển sang "+currentLesson().shortTitle,"success");
+}
+function toggleSidebar(){
+  document.getElementById("lesson-sidebar").classList.toggle("open");
+  document.getElementById("sidebar-backdrop").classList.toggle("show");
+}
+function closeSidebarMobile(){
+  document.getElementById("lesson-sidebar").classList.remove("open");
+  document.getElementById("sidebar-backdrop").classList.remove("show");
+}
+/* ---- Khởi tạo lại toàn bộ trạng thái bài tập khi đổi bài học ---- */
+function resetLessonState(){
+  const lesson = currentLesson();
+  if(fcAutoTimer){ clearInterval(fcAutoTimer); fcAutoTimer = null; }
+  fcOrder = lesson.vocabulary.map((_,i)=>i);
+  fcIndex = 0; fcFlipped = false;
+  writingOrder = shuffle(lesson.vocabulary.map((_,i)=>i));
+  writingIndex = 0; writingRevealed = false;
+  matchRound = null;
+  fillBlankPool = lesson.vocabulary.filter(w=>w.example.includes(w.hanzi));
+  fbOrder = shuffle(fillBlankPool.map((_,i)=>i));
+  fbIndex = 0; fbAnswered = false;
+  seOrder = shuffle(lesson.sentenceExercises.map((_,i)=>i));
+  seIndex = 0; sePool = []; seAnswerStrip = [];
+  quizPool = buildQuizPool();
+  quizIndex = 0; quizScore = 0; quizAnswered = false;
+  if(testState && testState.timer) clearInterval(testState.timer);
+  testState = null;
+}
+
+function renderTabbar(){
+  const bar = document.getElementById("tabbar");
+  bar.innerHTML = TABS.map(t=>
+    `<button class="tab-btn ${t.id===currentView?"active":""}" onclick="navigate('${t.id}')">${t.label}</button>`
+  ).join("");
+}
+function navigate(view){
+  currentView = view;
+  state.lastView = view;
+  saveState();
+  renderTabbar();
+  renderView();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function renderView(){
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  switch(currentView){
+    case "home": renderHome(); break;
+    case "vocab": renderVocab(); break;
+    case "dialogue": renderDialogue(); break;
+    case "flashcard": renderFlashcard(); break;
+    case "writing": renderWriting(); break;
+    case "matching": renderMatching(); break;
+    case "fillblank": renderFillBlank(); break;
+    case "sentence": renderSentence(); break;
+    case "quiz": renderQuiz(); break;
+    case "test": renderTestIntro(); break;
+    case "stats": renderStats(); break;
+    default: renderHome();
+  }
+}
+
+/* ================================================================
+   5. TRANG CHỦ
+   ================================================================ */
+function renderHome(){
+  const total = currentLesson().vocabulary.length;
+  const learnedCount = getProgress().learned.length;
+  const pct = Math.round((learnedCount/total)*100);
+  document.getElementById("app").innerHTML = `
+    <div class="hero-banner">
+      <div class="hero-text-col">
+        <span class="hero-eyebrow hanzi-font">📕 汉语课 · ${state.studentName? 'Chào '+state.studentName+'!' : 'Bài học số '+currentLesson().number}</span>
+        <h2>${currentLesson().title}</h2>
+        <p>Học ${total} từ vựng qua flashcard, trò chơi ghép đôi, điền từ, sắp xếp câu và bài kiểm tra tổng hợp.</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>${total}</b><span>Từ vựng</span></div>
+          <div class="hero-stat"><b>${learnedCount}</b><span>Đã ghi nhớ</span></div>
+          <div class="hero-stat"><b>${getProgress().highScore}%</b><span>Điểm cao nhất</span></div>
+        </div>
+        <div class="hero-progress-wrap">
+          <div class="hero-progress-label"><span>Tiến độ bài học</span><span>${pct}%</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="navigate('vocab')">▶ Bắt đầu học</button>
+          <button class="btn btn-outline" onclick="navigate('${state.lastView && state.lastView!=='home' ? state.lastView : 'flashcard'}')">⟳ Tiếp tục</button>
+          <button class="btn btn-white" onclick="navigate('test')">🏆 Làm bài kiểm tra</button>
+        </div>
+      </div>
+      <div class="hero-mascot mascot-float">${Illus.panda('wave',150)}</div>
+    </div>
+    <div class="section-title">Khám phá bài học</div>
+    <div class="section-sub">Chọn một chế độ luyện tập bên dưới</div>
+    <div class="quick-grid">
+      ${quickCard('book','#EF5350','Từ vựng',total+' từ, tra pinyin & phát âm','vocab')}
+      ${quickCard('chat','#5C6BC0','Bài khóa','Hội thoại mẫu có phát âm','dialogue')}
+      ${quickCard('cards','#FBC02D','Flashcard','Lật thẻ ghi nhớ nhanh, tự động phát','flashcard')}
+      ${quickCard('pencil','#66BB6A','Luyện viết','Nhìn nghĩa, đoán chữ Hán','writing')}
+      ${quickCard('puzzle','#42A5F5','Ghép đôi','Ghép Hán tự với nghĩa tương ứng','matching')}
+      ${quickCard('check','#AB47BC','Điền từ','Hoàn thành câu với từ đúng','fillblank')}
+      ${quickCard('shuffle','#FF8A65','Sắp xếp câu','Xếp từ thành câu hoàn chỉnh','sentence')}
+      ${quickCard('quiz','#26A69A','Trắc nghiệm','20+ câu hỏi tự sinh từ dữ liệu','quiz')}
+      ${quickCard('trophy','#C62828','Kiểm tra cuối bài','Tổng hợp, có tính giờ & chấm điểm','test')}
+      ${quickCard('chart','#FFA726','Thống kê','Theo dõi quá trình học của bạn','stats')}
+    </div>
+  `;
+}
+function quickCard(iconType, color, title, desc, view){
+  return `<div class="quick-card" onclick="navigate('${view}')">
+    <span class="qc-icon">${Illus.badge(iconType, color, 56)}</span>
+    <h3>${title}</h3><p>${desc}</p>
+  </div>`;
+}
+
+/* ================================================================
+   6. DANH SÁCH TỪ VỰNG
+   ================================================================ */
+let vocabSearch = "";
+let vocabFilter = "all";
+function renderVocab(){
+  document.getElementById("app").innerHTML = `
+    <div class="page-header">
+      <div class="ph-illus">${Illus.badge('book','#EF5350',64)}</div>
+      <div class="ph-text">
+        <div class="section-title">Danh sách từ vựng</div>
+        <div class="section-sub">${currentLesson().vocabulary.length} từ · ${getProgress().learned.length} đã ghi nhớ</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="search-box"><input id="vocab-search-input" type="text" placeholder="Tìm theo Hán tự, pinyin hoặc nghĩa..." value="${vocabSearch}"></div>
+      <div class="filter-group">
+        <button class="filter-chip ${vocabFilter==='all'?'active':''}" onclick="setVocabFilter('all')">Tất cả</button>
+        <button class="filter-chip ${vocabFilter==='learned'?'active':''}" onclick="setVocabFilter('learned')">Đã học</button>
+        <button class="filter-chip ${vocabFilter==='unlearned'?'active':''}" onclick="setVocabFilter('unlearned')">Chưa học</button>
+      </div>
+    </div>
+    <div class="vocab-grid" id="vocab-grid"></div>
+  `;
+  document.getElementById("vocab-search-input").addEventListener("input", e=>{
+    vocabSearch = e.target.value;
+    renderVocabGrid();
+  });
+  renderVocabGrid();
+}
+function setVocabFilter(f){ vocabFilter = f; renderVocab(); }
+function renderVocabGrid(){
+  const q = vocabSearch.trim().toLowerCase();
+  let list = currentLesson().vocabulary.filter(w=>{
+    const matchesSearch = !q || w.hanzi.includes(q) || w.pinyin.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q);
+    const learned = isLearned(w.hanzi);
+    const matchesFilter = vocabFilter==="all" || (vocabFilter==="learned" && learned) || (vocabFilter==="unlearned" && !learned);
+    return matchesSearch && matchesFilter;
+  });
+  const grid = document.getElementById("vocab-grid");
+  if(list.length===0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="es-illus">${Illus.panda('oops',130)}</div>Không tìm thấy từ vựng phù hợp.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(w=>`
+    <div class="vocab-card ${isLearned(w.hanzi)?'learned':''}">
+      <div class="vc-hanzi hanzi-font">${w.hanzi}</div>
+      <div class="vc-pinyin">${w.pinyin}</div>
+      <div class="vc-meaning">${w.meaning}</div>
+      <div class="vc-example hanzi-font">${w.example}</div>
+      <div class="vc-actions">
+        <button class="icon-btn" title="Phát âm" onclick="speak('${w.hanzi}')">🔊</button>
+        <button class="vc-btn-learn ${isLearned(w.hanzi)?'is-learned':''}" onclick="toggleLearnedAndRefresh('${w.hanzi}')">${isLearned(w.hanzi)?'✓ Đã nhớ':'Đã nhớ'}</button>
+      </div>
+    </div>
+  `).join("");
+}
+function toggleLearnedAndRefresh(hanzi){
+  toggleLearned(hanzi);
+  renderVocabGrid();
+}
+
+/* ================================================================
+   6B. BÀI KHÓA (HỘI THOẠI MẪU)
+   ================================================================ */
+function renderDialogue(){
+  const lesson = currentLesson();
+  const dialogues = lesson.dialogues || [];
+  const app = document.getElementById("app");
+  if(dialogues.length===0){
+    app.innerHTML = `
+      <div class="page-header">
+        <div class="ph-illus">${Illus.badge('chat','#42A5F5',64)}</div>
+        <div class="ph-text">
+          <div class="section-title">Bài khóa</div>
+          <div class="section-sub">Hội thoại mẫu của bài học</div>
+        </div>
+      </div>
+      <div class="empty-state"><div class="es-illus">${Illus.panda('oops',130)}</div>Bài học này chưa có bài khóa.</div>
+    `;
+    return;
+  }
+  const dialoguesHtml = dialogues.map(d=>{
+    const speakerSides = {};
+    let nextSide = 0;
+    const linesHtml = d.lines.map(line=>{
+      if(!(line.speaker in speakerSides)){
+        speakerSides[line.speaker] = (nextSide % 2 === 0) ? "left" : "right";
+        nextSide++;
+      }
+      const side = speakerSides[line.speaker];
+      return `<div class="dlg-line ${side}">
+        <div class="dlg-avatar ${side} hanzi-font">${line.speaker.slice(0,1)}</div>
+        <div class="dlg-bubble">
+          <div class="dlg-speaker">${line.speaker}</div>
+          <div class="dlg-hanzi hanzi-font">${line.hanzi}</div>
+          <div class="dlg-pinyin">${line.pinyin}</div>
+          <div class="dlg-meaning">${line.meaning}</div>
+          <button class="icon-btn dlg-speak" title="Phát âm" onclick="speak('${line.hanzi}')">🔊</button>
+        </div>
+      </div>`;
+    }).join("");
+    return `<div class="dialogue-card">
+      <div class="dlg-card-header">
+        <span class="dlg-title">${d.title}</span>
+        ${d.location ? '<span class="dlg-location">📍 '+d.location+'</span>' : ''}
+      </div>
+      ${linesHtml}
+    </div>`;
+  }).join("");
+  app.innerHTML = `
+    <div class="page-header">
+      <div class="ph-illus">${Illus.badge('chat','#42A5F5',64)}</div>
+      <div class="ph-text">
+        <div class="section-title">Bài khóa</div>
+        <div class="section-sub">Hội thoại mẫu — bấm 🔊 để nghe phát âm từng câu</div>
+      </div>
+    </div>
+    ${dialoguesHtml}
+  `;
+}
+
+/* ================================================================
+   7. FLASHCARD
+   ================================================================ */
+let fcOrder = [];
+let fcIndex = 0;
+let fcFlipped = false;
+let fcAutoTimer = null;
+function renderFlashcard(){
+  const w = currentLesson().vocabulary[fcOrder[fcIndex]];
+  document.getElementById("app").innerHTML = `
+    <div class="section-title">🗂️ Flashcard</div>
+    <div class="section-sub">Bấm vào thẻ để lật, dùng nút điều hướng bên dưới</div>
+    <div class="flashcard-wrap">
+      <div class="flashcard-counter">Thẻ ${fcIndex+1} / ${fcOrder.length}</div>
+      <div class="flip-card ${fcFlipped?'flipped':''}" id="flip-card" onclick="flipCard()">
+        <div class="flip-inner">
+          <div class="flip-face flip-front">
+            <div class="ff-mascot">${Illus.panda('book',64)}</div>
+            <div class="ff-hanzi hanzi-font">${w.hanzi}</div>
+            <div class="ff-hint">Bấm để xem nghĩa</div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="fb-pinyin">${w.pinyin}</div>
+            <div class="fb-meaning">${w.meaning}</div>
+            <div class="fb-example hanzi-font">${w.example}</div>
+          </div>
+        </div>
+      </div>
+      <div class="flashcard-controls">
+        <button class="icon-btn" title="Trước" onclick="fcPrev()">◀◀</button>
+        <button class="icon-btn" title="Phát âm" onclick="event.stopPropagation(); speak('${w.hanzi}')">🔊</button>
+        <button class="btn btn-ghost" onclick="fcShuffle()">🔀 Ngẫu nhiên</button>
+        <button class="btn btn-ghost" id="fc-auto-btn" onclick="fcToggleAuto()">${fcAutoTimer? '⏸ Dừng tự động':'▶ Tự động phát'}</button>
+        <button class="btn ${isLearned(w.hanzi)?'btn-solid':'btn-ghost'}" onclick="fcMarkLearned()">${isLearned(w.hanzi)?'✓ Đã nhớ':'Đánh dấu đã nhớ'}</button>
+        <button class="icon-btn" title="Tiếp" onclick="fcNext()">▶▶</button>
+      </div>
+    </div>
+  `;
+}
+function flipCard(){
+  fcFlipped = !fcFlipped;
+  document.getElementById("flip-card").classList.toggle("flipped");
+}
+function fcGoTo(i){
+  fcIndex = (i+fcOrder.length)%fcOrder.length;
+  fcFlipped = false;
+  renderFlashcard();
+}
+function fcNext(){ fcGoTo(fcIndex+1); }
+function fcPrev(){ fcGoTo(fcIndex-1); }
+function fcShuffle(){ fcOrder = shuffle(fcOrder); fcIndex=0; fcFlipped=false; renderFlashcard(); showToast("Đã xáo trộn thẻ","success"); }
+function fcMarkLearned(){
+  const w = currentLesson().vocabulary[fcOrder[fcIndex]];
+  toggleLearned(w.hanzi);
+  renderFlashcard();
+}
+function fcToggleAuto(){
+  if(fcAutoTimer){
+    clearInterval(fcAutoTimer);
+    fcAutoTimer = null;
+  }else{
+    fcAutoTimer = setInterval(()=>{
+      if(!fcFlipped){ flipCard(); }
+      else{ fcNext(); }
+    }, 1800);
+  }
+  renderFlashcard();
+}
+
+/* ================================================================
+   8. LUYỆN VIẾT
+   ================================================================ */
+let writingOrder = [];
+let writingIndex = 0;
+let writingRevealed = false;
+function renderWriting(){
+  const w = currentLesson().vocabulary[writingOrder[writingIndex]];
+  document.getElementById("app").innerHTML = `
+    <div class="section-title">✍️ Luyện viết</div>
+    <div class="section-sub">Xem nghĩa và pinyin, thử đoán chữ Hán trước khi bấm hiện đáp án</div>
+    <div class="writing-box">
+      <div class="wb-pinyin">${w.pinyin}</div>
+      <div class="wb-meaning">${w.meaning}</div>
+      ${writingRevealed
+        ? `<div class="wb-answer hanzi-font">${w.hanzi}</div><div class="wb-example hanzi-font">${w.example}</div>`
+        : `<div class="wb-blank">_____</div>`
+      }
+      <div style="margin-top:22px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        ${writingRevealed ? '' : `<button class="btn btn-primary" onclick="writingReveal()">👁 Hiện đáp án</button>`}
+        <button class="icon-btn" onclick="speak('${w.hanzi}')">🔊</button>
+        <button class="btn btn-ghost" onclick="writingNext()">Tiếp theo ▶</button>
+      </div>
+      <div style="margin-top:14px; color:var(--ink-soft); font-size:0.8rem;">Từ ${writingIndex+1} / ${writingOrder.length}</div>
+    </div>
+  `;
+}
+function writingReveal(){ writingRevealed = true; renderWriting(); }
+function writingNext(){
+  writingIndex = (writingIndex+1)%writingOrder.length;
+  if(writingIndex===0) writingOrder = shuffle(writingOrder);
+  writingRevealed = false;
+  renderWriting();
+}
+
+/* ================================================================
+   9. GHÉP ĐÔI (drag & drop + click)
+   ================================================================ */
+let matchRound = null;
+function newMatchRound(){
+  const picks = shuffle(currentLesson().vocabulary.map((_,i)=>i)).slice(0,6);
+  matchRound = {
+    hanziList: picks.map(i=>i),
+    meaningList: shuffle(picks.slice()),
+    matched: [],
+    selectedHanzi: null,
+    selectedMeaning: null
+  };
+}
+function renderMatching(){
+  if(!matchRound) newMatchRound();
+  const m = matchRound;
+  const hanziTiles = m.hanziList.map(i=>{
+    const w = currentLesson().vocabulary[i];
+    const isMatched = m.matched.includes(i);
+    return `<div class="match-tile hanzi ${isMatched?'matched':''} ${m.selectedHanzi===i?'selected':''}"
+              draggable="${!isMatched}"
+              data-idx="${i}"
+              ondragover="event.preventDefault(); if(!${isMatched}) this.classList.add('dragover')"
+              ondragleave="this.classList.remove('dragover')"
+              ondrop="handleMatchDrop(event, ${i})"
+              onclick="handleHanziClick(${i})">
+              <span class="hanzi-font">${w.hanzi}</span>
+            </div>`;
+  }).join("");
+  const meaningTiles = m.meaningList.map(i=>{
+    const w = currentLesson().vocabulary[i];
+    const isMatched = m.matched.includes(i);
+    return `<div class="match-tile ${isMatched?'matched':''} ${m.selectedMeaning===i?'selected':''}"
+              draggable="${!isMatched}"
+              data-idx="${i}"
+              ondragstart="event.dataTransfer.setData('text/plain', '${i}')"
+              onclick="handleMeaningClick(${i})">
+              ${w.meaning}
+            </div>`;
+  }).join("");
+  document.getElementById("app").innerHTML = `
+    <div class="section-title">🔗 Ghép đôi</div>
+    <div class="section-sub">Kéo thả nghĩa vào đúng Hán tự, hoặc bấm chọn từng bên để ghép — Đã ghép: ${m.matched.length}/${m.hanziList.length}</div>
+    <div class="match-columns">
+      <div class="match-col"><h4>Hán tự</h4>${hanziTiles}</div>
+      <div class="match-col"><h4>Nghĩa</h4>${meaningTiles}</div>
+    </div>
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn btn-ghost" onclick="newMatchRound(); renderMatching();">🔀 Ván mới</button>
+    </div>
+  `;
+}
+function checkMatchPair(hIdx, mIdx){
+  const m = matchRound;
+  if(hIdx===mIdx){
+    playCorrectSound();
+    m.matched.push(hIdx);
+    m.selectedHanzi=null; m.selectedMeaning=null;
+    renderMatching();
+    if(m.matched.length===m.hanziList.length){
+      showToast("🎉 Hoàn thành ghép đôi!","success");
+    }
+  }else{
+    playWrongSound();
+    const hTile = document.querySelector(`.match-tile.hanzi[data-idx="${hIdx}"]`);
+    if(hTile) hTile.classList.add("wrong");
+    setTimeout(()=>{ m.selectedHanzi=null; m.selectedMeaning=null; renderMatching(); }, 420);
+  }
+}
+function handleHanziClick(i){
+  const m = matchRound;
+  if(m.matched.includes(i)) return;
+  m.selectedHanzi = i;
+  if(m.selectedMeaning!==null) checkMatchPair(m.selectedHanzi, m.selectedMeaning);
+  else renderMatching();
+}
+function handleMeaningClick(i){
+  const m = matchRound;
+  if(m.matched.includes(i)) return;
+  m.selectedMeaning = i;
+  if(m.selectedHanzi!==null) checkMatchPair(m.selectedHanzi, m.selectedMeaning);
+  else renderMatching();
+}
+function handleMatchDrop(e, hanziIdx){
+  e.preventDefault();
+  const draggedIdx = parseInt(e.dataTransfer.getData("text/plain"));
+  if(isNaN(draggedIdx)) return;
+  checkMatchPair(hanziIdx, draggedIdx);
+}
+
+/* ================================================================
+   10. ĐIỀN TỪ (multiple choice fill-in-blank)
+   ================================================================ */
+let fillBlankPool = [];
+let fbOrder = [];
+let fbIndex = 0;
+let fbAnswered = false;
+function renderFillBlank(){
+  const w = fillBlankPool[fbOrder[fbIndex]];
+  const blanked = w.example.replace(w.hanzi, '<span class="blank">_____</span>');
+  const distractors = shuffle(fillBlankPool.filter(v=>v.hanzi!==w.hanzi)).slice(0,3).map(v=>v.hanzi);
+  const options = shuffle([w.hanzi, ...distractors]);
+  document.getElementById("app").innerHTML = `
+    <div class="page-header">
+      <div class="ph-illus">${Illus.badge('check','#AB47BC',64)}</div>
+      <div class="ph-text">
+        <div class="section-title">Điền từ</div>
+        <div class="section-sub">Chọn từ đúng để hoàn thành câu</div>
+      </div>
+    </div>
+    <div class="exercise-card">
+      <div class="ex-progress">Câu ${fbIndex+1} / ${fbOrder.length}</div>
+      <div class="ex-question hanzi-font">${blanked}</div>
+      <div class="option-grid" id="fb-options">
+        ${options.map(op=>`<button class="option-btn hanzi-font" onclick="fbCheck('${op}','${w.hanzi}', this)">${op}</button>`).join("")}
+      </div>
+      <div id="fb-explain"></div>
+      <div class="ex-footer">
+        <button class="btn btn-ghost" onclick="fbNext()">Câu tiếp theo ▶</button>
+      </div>
+    </div>
+  `;
+}
+function fbCheck(chosen, correct, btn){
+  if(fbAnswered) return;
+  fbAnswered = true;
+  const buttons = document.querySelectorAll("#fb-options .option-btn");
+  buttons.forEach(b=>{
+    b.disabled = true;
+    if(b.textContent===correct) b.classList.add("correct");
+  });
+  if(chosen!==correct) btn.classList.add("incorrect");
+  if(chosen===correct) playCorrectSound(); else playWrongSound();
+  document.getElementById("fb-explain").innerHTML = `<div class="ex-explain"><span class="ee-illus">${chosen===correct?Illus.starBurst(38):Illus.sadFace(38)}</span><span class="ee-text">${chosen===correct?'Chính xác!':'Chưa đúng.'} Đáp án: <b class="hanzi-font">${correct}</b></span></div>`;
+}
+function fbNext(){
+  fbIndex = (fbIndex+1)%fbOrder.length;
+  if(fbIndex===0) fbOrder = shuffle(fbOrder);
+  fbAnswered = false;
+  renderFillBlank();
+}
+
+/* ================================================================
+   11. SẮP XẾP CÂU
+   ================================================================ */
+let seOrder = [];
+let seIndex = 0;
+let sePool = [];
+let seAnswerStrip = [];
+function initSentenceRound(){
+  const ex = currentLesson().sentenceExercises[seOrder[seIndex]];
+  sePool = shuffle(ex.chunks.map((c,i)=>({word:c, key:i, used:false})));
+  seAnswerStrip = [];
+}
+function renderSentence(){
+  if(sePool.length===0) initSentenceRound();
+  const ex = currentLesson().sentenceExercises[seOrder[seIndex]];
+  document.getElementById("app").innerHTML = `
+    <div class="page-header">
+      <div class="ph-illus">${Illus.badge('shuffle','#FF8A65',64)}</div>
+      <div class="ph-text">
+        <div class="section-title">Sắp xếp câu</div>
+        <div class="section-sub">Bấm các từ theo đúng thứ tự để tạo thành câu hoàn chỉnh</div>
+      </div>
+    </div>
+    <div class="exercise-card">
+      <div class="ex-progress">Câu ${seIndex+1} / ${seOrder.length}</div>
+      <div class="sentence-answer" id="se-answer">
+        ${seAnswerStrip.length? seAnswerStrip.map(k=>`<span class="chip hanzi-font" onclick="seRemoveChip(${k})">${ex.chunks[k]}</span>`).join("") : '<span style="color:var(--ink-soft); font-size:0.85rem;">Bấm các từ bên dưới để bắt đầu ghép câu...</span>'}
+      </div>
+      <div class="sentence-pool" id="se-pool">
+        ${sePool.map(p=>`<span class="chip hanzi-font ${p.used?'used':''}" onclick="${p.used?'':'seAddChip('+p.key+')'}">${p.word}</span>`).join("")}
+      </div>
+      <div id="se-explain"></div>
+      <div class="ex-footer">
+        <button class="btn btn-ghost" onclick="seReset()">↺ Làm lại</button>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary" onclick="seCheck()">✓ Kiểm tra</button>
+          <button class="btn btn-ghost" onclick="seNext()">Câu tiếp ▶</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function seAddChip(key){
+  const tile = sePool.find(p=>p.key===key);
+  if(tile.used) return;
+  tile.used = true;
+  seAnswerStrip.push(key);
+  renderSentence();
+}
+function seRemoveChip(key){
+  seAnswerStrip = seAnswerStrip.filter(k=>k!==key);
+  const tile = sePool.find(p=>p.key===key);
+  tile.used = false;
+  renderSentence();
+}
+function seReset(){
+  sePool.forEach(p=>p.used=false);
+  seAnswerStrip = [];
+  renderSentence();
+}
+function seCheck(){
+  const ex = currentLesson().sentenceExercises[seOrder[seIndex]];
+  const built = seAnswerStrip.map(k=>ex.chunks[k]).join("") + ex.punct;
+  const correct = ex.chunks.join("") + ex.punct;
+  const ok = built===correct;
+  if(ok) playCorrectSound(); else playWrongSound();
+  document.getElementById("se-explain").innerHTML = `<div class="ex-explain"><span class="ee-illus">${ok?Illus.starBurst(38):Illus.sadFace(38)}</span><span class="ee-text">${ok? 'Chính xác! ' : 'Chưa đúng. '}Câu đúng: <b class="hanzi-font">${correct}</b></span></div>`;
+  if(ok) showToast("Ghép câu chính xác!","success");
+}
+function seNext(){
+  seIndex = (seIndex+1)%seOrder.length;
+  if(seIndex===0) seOrder = shuffle(seOrder);
+  initSentenceRound();
+  renderSentence();
+}
+
+/* ================================================================
+   12. TRẮC NGHIỆM (tự sinh ≥20 câu)
+   ================================================================ */
+function buildQuizPool(){
+  const pool = [];
+  currentLesson().vocabulary.forEach(w=>{
+    pool.push({type:"h2m", hanzi:w.hanzi, pinyin:w.pinyin, question:`"${w.hanzi}" (${w.pinyin}) có nghĩa là gì?`, correct:w.meaning});
+    pool.push({type:"m2h", hanzi:w.hanzi, pinyin:w.pinyin, question:`Từ nào có nghĩa là "${w.meaning}"?`, correct:w.hanzi});
+  });
+  return shuffle(pool);
+}
+function optionsForQuizItem(item){
+  const candidates = shuffle(currentLesson().vocabulary.filter(v=>v.hanzi!==item.hanzi)).slice(0,3);
+  const distractors = candidates.map(v=> item.type==="h2m" ? v.meaning : v.hanzi);
+  return shuffle([item.correct, ...distractors]);
+}
+let quizPool = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+function renderQuiz(){
+  if(quizIndex>=quizPool.length){
+    document.getElementById("app").innerHTML = `
+      <div class="exercise-card" style="text-align:center;">
+        <div style="width:120px; margin:0 auto;">${Illus.panda('star',120)}</div>
+        <h2 style="margin:10px 0;">Hoàn thành trắc nghiệm!</h2>
+        <p style="color:var(--ink-soft); margin-bottom:20px;">Bạn trả lời đúng ${quizScore} / ${quizPool.length} câu.</p>
+        <button class="btn btn-primary" onclick="quizRestart()">🔁 Làm lại</button>
+      </div>
+    `;
+    return;
+  }
+  const item = quizPool[quizIndex];
+  const options = optionsForQuizItem(item);
+  document.getElementById("app").innerHTML = `
+    <div class="page-header">
+      <div class="ph-illus">${Illus.badge('quiz','#26A69A',64)}</div>
+      <div class="ph-text">
+        <div class="section-title">Trắc nghiệm</div>
+        <div class="section-sub">${quizPool.length} câu hỏi tự sinh từ dữ liệu từ vựng</div>
+      </div>
+    </div>
+    <div class="exercise-card">
+      <div class="ex-progress">Câu ${quizIndex+1} / ${quizPool.length} · Điểm: ${quizScore}</div>
+      <div class="ex-question hanzi-font">${item.question}</div>
+      <div class="option-grid" id="quiz-options">
+        ${options.map(op=>`<button class="option-btn hanzi-font" onclick="quizCheck('${op.replace(/'/g,"\\'")}','${item.correct.replace(/'/g,"\\'")}', this)">${op}</button>`).join("")}
+      </div>
+      <div id="quiz-explain"></div>
+      <div class="ex-footer">
+        <span style="color:var(--ink-soft); font-size:0.8rem;">Phát âm: <button class="icon-btn" style="width:30px;height:30px;" onclick="speak('${item.hanzi}')">🔊</button></span>
+        <button class="btn btn-ghost" onclick="quizNext()">Câu tiếp theo ▶</button>
+      </div>
+    </div>
+  `;
+  quizAnswered = false;
+}
+function quizCheck(chosen, correct, btn){
+  if(quizAnswered) return;
+  quizAnswered = true;
+  const buttons = document.querySelectorAll("#quiz-options .option-btn");
+  buttons.forEach(b=>{
+    b.disabled = true;
+    if(b.textContent===correct) b.classList.add("correct");
+  });
+  if(chosen===correct) quizScore++;
+  else btn.classList.add("incorrect");
+  if(chosen===correct) playCorrectSound(); else playWrongSound();
+  document.getElementById("quiz-explain").innerHTML = `<div class="ex-explain"><span class="ee-illus">${chosen===correct?Illus.starBurst(38):Illus.sadFace(38)}</span><span class="ee-text">${chosen===correct?'Chính xác!':'Chưa đúng.'} Đáp án đúng: <b class="hanzi-font">${correct}</b></span></div>`;
+}
+function quizNext(){ quizIndex++; renderQuiz(); }
+function quizRestart(){ quizPool = buildQuizPool(); quizIndex=0; quizScore=0; renderQuiz(); }
+
+/* ================================================================
+   13. KIỂM TRA CUỐI BÀI (tổng hợp, có tính giờ)
+   ================================================================ */
+let testState = null;
+function buildFinalTest(){
+  const mcPool = buildQuizPool().slice(0,8);
+  const fbPool = shuffle(fillBlankPool.map((_,i)=>i)).slice(0,4).map(i=>fillBlankPool[i]);
+  const sentPool = shuffle(currentLesson().sentenceExercises.map((_,i)=>i)).slice(0,3).map(i=>currentLesson().sentenceExercises[i]);
+  const items = [];
+  mcPool.forEach(q=>items.push({kind:"mc", data:q}));
+  fbPool.forEach(w=>items.push({kind:"fb", data:w}));
+  sentPool.forEach(s=>items.push({kind:"sent", data:s}));
+  return shuffle(items);
+}
+function renderTestIntro(){
+  document.getElementById("app").innerHTML = `
+    <div class="exercise-card" style="text-align:center;">
+      <div style="font-size:2.2rem;">🏆</div>
+      <h2 style="margin:12px 0 6px;">Kiểm tra cuối bài</h2>
+      <p style="color:var(--ink-soft); margin-bottom:22px;">Bài kiểm tra tổng hợp gồm trắc nghiệm, điền từ và sắp xếp câu. Giới hạn thời gian: 5 phút.</p>
+      <button class="btn btn-primary" onclick="startFinalTest()">▶ Bắt đầu kiểm tra</button>
+    </div>
+  `;
+}
+function startFinalTest(){
+  testState = {
+    items: buildFinalTest(),
+    index: 0,
+    correct: 0,
+    answered: false,
+    seAnswerStrip: [],
+    sePool: [],
+    timeLeft: 300,
+    startedAt: Date.now()
+  };
+  testState.timer = setInterval(testTick, 1000);
+  renderTestQuestion();
+}
+function testTick(){
+  if(!testState) return;
+  testState.timeLeft--;
+  const badge = document.getElementById("test-timer");
+  if(badge){
+    const m = Math.floor(testState.timeLeft/60), s = testState.timeLeft%60;
+    badge.textContent = "⏱ "+m+":"+(s<10?"0":"")+s;
+    if(testState.timeLeft<=30) badge.classList.add("warn");
+  }
+  if(testState.timeLeft<=0){
+    clearInterval(testState.timer);
+    finishFinalTest();
+  }
+}
+function initTestSentencePool(ex){
+  testState.sePool = shuffle(ex.chunks.map((c,i)=>({word:c, key:i, used:false})));
+  testState.seAnswerStrip = [];
+}
+function renderTestQuestion(){
+  const ts = testState;
+  if(ts.index>=ts.items.length){ finishFinalTest(); return; }
+  const cur = ts.items[ts.index];
+  const m = Math.floor(ts.timeLeft/60), s = ts.timeLeft%60;
+  let bodyHtml = "";
+
+  if(cur.kind==="mc"){
+    const options = optionsForQuizItem(cur.data);
+    bodyHtml = `
+      <div class="ex-question hanzi-font">${cur.data.question}</div>
+      <div class="option-grid" id="test-options">
+        ${options.map(op=>`<button class="option-btn hanzi-font" onclick="testCheckMC('${op.replace(/'/g,"\\'")}','${cur.data.correct.replace(/'/g,"\\'")}', this)">${op}</button>`).join("")}
+      </div>`;
+  } else if(cur.kind==="fb"){
+    const w = cur.data;
+    const blanked = w.example.replace(w.hanzi, '<span class="blank">_____</span>');
+    const distractors = shuffle(fillBlankPool.filter(v=>v.hanzi!==w.hanzi)).slice(0,3).map(v=>v.hanzi);
+    const options = shuffle([w.hanzi, ...distractors]);
+    bodyHtml = `
+      <div class="ex-question hanzi-font">${blanked}</div>
+      <div class="option-grid" id="test-options">
+        ${options.map(op=>`<button class="option-btn hanzi-font" onclick="testCheckMC('${op}','${w.hanzi}', this)">${op}</button>`).join("")}
+      </div>`;
+  } else if(cur.kind==="sent"){
+    if(ts.sePool.length===0) initTestSentencePool(cur.data);
+    bodyHtml = `
+      <div class="ex-question" style="font-size:1rem;">Sắp xếp thành câu đúng:</div>
+      <div class="sentence-answer" id="test-se-answer">
+        ${ts.seAnswerStrip.length? ts.seAnswerStrip.map(k=>`<span class="chip hanzi-font" onclick="testSeRemove(${k})">${cur.data.chunks[k]}</span>`).join("") : '<span style="color:var(--ink-soft); font-size:0.85rem;">Bấm từ bên dưới...</span>'}
+      </div>
+      <div class="sentence-pool" id="test-se-pool">
+        ${ts.sePool.map(p=>`<span class="chip hanzi-font ${p.used?'used':''}" onclick="${p.used?'':'testSeAdd('+p.key+')'}">${p.word}</span>`).join("")}
+      </div>
+      <div style="text-align:center; margin-top:10px;"><button class="btn btn-ghost" onclick="testCheckSentence()">✓ Xác nhận câu</button></div>
+    `;
+  }
+
+  document.getElementById("app").innerHTML = `
+    <div class="test-header">
+      <div class="section-title" style="margin-bottom:0;">🏆 Kiểm tra cuối bài</div>
+      <div class="timer-badge ${ts.timeLeft<=30?'warn':''}" id="test-timer">⏱ ${m}:${s<10?'0':''}${s}</div>
+    </div>
+    <div class="exercise-card">
+      <div class="ex-progress">Câu ${ts.index+1} / ${ts.items.length} · Đúng: ${ts.correct}</div>
+      ${bodyHtml}
+      <div id="test-explain"></div>
+    </div>
+  `;
+  ts.answered = false;
+}
+function testCheckMC(chosen, correct, btn){
+  const ts = testState;
+  if(ts.answered) return;
+  ts.answered = true;
+  const buttons = document.querySelectorAll("#test-options .option-btn");
+  buttons.forEach(b=>{ b.disabled=true; if(b.textContent===correct) b.classList.add("correct"); });
+  if(chosen===correct){ ts.correct++; } else { btn.classList.add("incorrect"); }
+  if(chosen===correct) playCorrectSound(); else playWrongSound();
+  document.getElementById("test-explain").innerHTML = `<div class="ex-explain"><span class="ee-illus">${chosen===correct?Illus.starBurst(38):Illus.sadFace(38)}</span><span class="ee-text">${chosen===correct?'Chính xác!':'Chưa đúng — đáp án: '+correct}</span></div>`;
+  setTimeout(testAdvance, 900);
+}
+function testSeAdd(key){
+  const ts = testState;
+  const tile = ts.sePool.find(p=>p.key===key);
+  if(tile.used) return;
+  tile.used = true;
+  ts.seAnswerStrip.push(key);
+  renderTestQuestion();
+}
+function testSeRemove(key){
+  const ts = testState;
+  ts.seAnswerStrip = ts.seAnswerStrip.filter(k=>k!==key);
+  ts.sePool.find(p=>p.key===key).used = false;
+  renderTestQuestion();
+}
+function testCheckSentence(){
+  const ts = testState;
+  if(ts.answered) return;
+  ts.answered = true;
+  const cur = ts.items[ts.index].data;
+  const built = ts.seAnswerStrip.map(k=>cur.chunks[k]).join("") + cur.punct;
+  const correct = cur.chunks.join("") + cur.punct;
+  const ok = built===correct;
+  if(ok) ts.correct++;
+  if(ok) playCorrectSound(); else playWrongSound();
+  document.getElementById("test-explain").innerHTML = `<div class="ex-explain"><span class="ee-illus">${ok?Illus.starBurst(38):Illus.sadFace(38)}</span><span class="ee-text">${ok?'Chính xác!':'Chưa đúng — câu đúng: <b class=\"hanzi-font\">'+correct+'</b>'}</span></div>`;
+  ts.sePool = []; ts.seAnswerStrip = [];
+  setTimeout(testAdvance, 1000);
+}
+function testAdvance(){
+  testState.index++;
+  testState.sePool = []; testState.seAnswerStrip = [];
+  renderTestQuestion();
+}
+function finishFinalTest(){
+  if(testState.timer) clearInterval(testState.timer);
+  const ts = testState;
+  const total = ts.items.length;
+  const pct = Math.round((ts.correct/total)*100);
+  const elapsed = Math.round((Date.now()-ts.startedAt)/1000);
+  getProgress().sessionCount++;
+  getProgress().totalTimeSeconds += elapsed;
+  if(pct>getProgress().highScore) getProgress().highScore = pct;
+  getProgress().testHistory.push({
+    name: state.studentName || "Học sinh",
+    correct: ts.correct, total: total, pct: pct, elapsed: elapsed,
+    date: new Date().toISOString()
+  });
+  if(getProgress().testHistory.length>20) getProgress().testHistory = getProgress().testHistory.slice(-20);
+  saveState();
+  if(!state.studentName){
+    // Nhắc nhập tên nếu chưa có, để kết quả gửi cô có đầy đủ thông tin
+    setTimeout(()=>openNameModal(false), 300);
+  }
+  document.getElementById("app").innerHTML = `
+    <div class="exercise-card" style="text-align:center;">
+      <div style="width:110px; margin:0 auto 10px;">${Illus.panda(pct>=50?'star':'oops',110)}</div>
+      <div class="test-score-ring" style="--pct:${pct}"><b>${pct}%</b><span>Điểm số</span></div>
+      <h2 style="margin-bottom:6px;">${pct>=80?'Xuất sắc!':pct>=50?'Khá tốt!':'Cần luyện tập thêm'}</h2>
+      <div class="result-breakdown">
+        <div class="result-pill"><b>${ts.correct}</b><span>Câu đúng</span></div>
+        <div class="result-pill"><b>${total-ts.correct}</b><span>Câu sai</span></div>
+        <div class="result-pill"><b>${fmtTime(elapsed)}</b><span>Thời gian</span></div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
+        <button class="btn btn-primary" onclick="navigate('test')">🔁 Kiểm tra lại</button>
+        <button class="btn btn-ghost" onclick="navigate('stats')">📊 Xem thống kê</button>
+      </div>
+      <div style="margin-top:20px; padding-top:18px; border-top:1px solid var(--border-soft);">
+        <p style="font-size:0.82rem; color:var(--ink-soft); margin-bottom:10px;">Gửi kết quả này cho thầy Hưng:</p>
+        <div class="share-row">
+          <button class="btn btn-ghost" onclick="copyResultToClipboard(${ts.correct},${total},${pct},${elapsed})">📋 Sao chép kết quả</button>
+          <button class="btn btn-solid" onclick="emailResultToTeacher(${ts.correct},${total},${pct},${elapsed})">✉️ Gửi email cho cô</button>
+        </div>
+      </div>
+    </div>
+  `;
+  showToast("Đã lưu kết quả bài kiểm tra!","success");
+}
+
+/* ================================================================
+   14. THỐNG KÊ
+   ================================================================ */
+function renderStats(){
+  const total = currentLesson().vocabulary.length;
+  const learnedCount = getProgress().learned.length;
+  const pct = Math.round((learnedCount/total)*100);
+  const historyRows = getProgress().testHistory.slice().reverse().map(h=>{
+    const d = new Date(h.date);
+    const dateStr = isNaN(d) ? "" : d.toLocaleString("vi-VN");
+    return `<div class="history-item">
+      <div class="hi-illus">${Illus.panda(h.pct>=50?'star':'oops',34)}</div>
+      <div class="hi-info"><b>${h.name}</b><span>${dateStr}</span></div>
+      <div class="hi-score">${h.pct}%</div>
+    </div>`;
+  }).join("");
+  document.getElementById("app").innerHTML = `
+    <div class="page-header">
+      <div class="ph-illus">${Illus.badge('chart','#FFA726',64)}</div>
+      <div class="ph-text">
+        <div class="section-title">Thống kê học tập</div>
+        <div class="section-sub">${state.studentName? 'Học sinh: '+state.studentName+' · ' : ''}Dữ liệu được lưu trên trình duyệt của bạn</div>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="sc-icon">✅</div><b>${learnedCount}/${total}</b><span>Từ đã ghi nhớ</span></div>
+      <div class="stat-card"><div class="sc-icon">📈</div><b>${pct}%</b><span>Tiến độ bài học</span></div>
+      <div class="stat-card"><div class="sc-icon">🏆</div><b>${getProgress().highScore}%</b><span>Điểm cao nhất</span></div>
+      <div class="stat-card"><div class="sc-icon">🔁</div><b>${getProgress().sessionCount}</b><span>Lần kiểm tra</span></div>
+      <div class="stat-card"><div class="sc-icon">⏱</div><b>${fmtTime(getProgress().totalTimeSeconds)}</b><span>Tổng thời gian kiểm tra</span></div>
+    </div>
+    <div class="stat-bar-wrap">
+      <div class="hero-progress-label" style="color:var(--ink); margin-bottom:8px;"><span>Tiến độ ghi nhớ từ vựng</span><span>${learnedCount}/${total}</span></div>
+      <div class="progress-track" style="background:var(--gray-bg);"><div class="progress-fill" style="width:${pct}%; background:linear-gradient(90deg,var(--red-deep),var(--gold));"></div></div>
+      <div style="text-align:center;">
+        <button class="reset-link" onclick="confirmResetStats()">Đặt lại toàn bộ tiến độ &amp; thống kê</button>
+      </div>
+    </div>
+    <div class="stat-bar-wrap" style="margin-top:16px;">
+      <div class="hero-progress-label" style="color:var(--ink); margin-bottom:12px;"><span>📜 Lịch sử làm bài kiểm tra</span><span>${getProgress().testHistory.length} lượt</span></div>
+      ${historyRows || '<div class="empty-state" style="padding:24px;"><div class="es-illus" style="width:90px;">'+Illus.panda('book',90)+'</div>Chưa có lượt kiểm tra nào.</div>'}
+    </div>
+  `;
+}
+function confirmResetStats(){
+  showModal(`
+    <h3>Đặt lại tiến độ?</h3>
+    <p>Toàn bộ dữ liệu học tập, điểm số và thời gian của <b>${currentLesson().shortTitle}</b> sẽ bị xóa vĩnh viễn. Các bài học khác không bị ảnh hưởng. Bạn có chắc chắn?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Hủy</button>
+      <button class="btn btn-solid" onclick="resetStats()">Xóa dữ liệu</button>
+    </div>
+  `);
+}
+function resetStats(){
+  state.progress[state.currentLessonId] = defaultProgress();
+  saveState();
+  closeModal();
+  showToast("Đã đặt lại tiến độ "+currentLesson().shortTitle,"success");
+  renderStats();
+}
+
+/* ================================================================
+   15. DARK MODE
+   ================================================================ */
+function applyTheme(){
+  document.body.setAttribute("data-theme", state.theme);
+  document.getElementById("theme-toggle").textContent = state.theme==="dark" ? "☀️" : "🌙";
+}
+document.getElementById("theme-toggle").addEventListener("click", ()=>{
+  state.theme = state.theme==="dark" ? "light" : "dark";
+  saveState();
+  applyTheme();
+});
+
+/* ================================================================
+   16. KHỞI ĐỘNG ỨNG DỤNG
+   ================================================================ */
+function init(){
+  document.getElementById("loader-mascot").innerHTML = Illus.panda("wave",110);
+  applyTheme();
+  document.getElementById("sound-toggle").textContent = state.soundOn ? "🔊" : "🔇";
+  resetLessonState();
+  renderSidebar();
+  renderTabbar();
+  renderView();
+  updateHeaderGreeting();
+  setTimeout(()=>{
+    document.getElementById("loading-overlay").classList.add("hidden");
+    if(!state.studentName){
+      setTimeout(()=>openNameModal(true), 400);
+    }
+  }, 700);
+}
+init();
+</script>
+</body>
+</html>
